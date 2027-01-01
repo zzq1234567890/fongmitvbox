@@ -167,6 +167,24 @@ jobs:
             exit 1
           fi
 
+      - name: Download player AARs
+        run: |
+          set -euo pipefail
+          mkdir -p app/libs
+          base=https://raw.githubusercontent.com/ctowl2018/NewTV2/04c49f10fd0c5e2e486c3d844a619b082c4b4d01/app/libs
+          for f in hiddenapibypass.aar lib-decoder-ffmpeg-release.aar lib-decoder-mpegh-release.aar lib-datasource-rtmp-release.aar lib-mpvplayer-release.aar lib-ui-danmaku-release.aar; do
+            curl -fL --retry 5 --retry-delay 20 --retry-all-errors -o "app/libs/$f" "$base/$f"
+          done
+          printf '%s\n' \
+            'e3161dd21c97a4540b1698a33f7062aeaa1450008e1e2176070e5380f7a6324c  app/libs/hiddenapibypass.aar' \
+            '95e21f3601f9be2e56c5930e64f3ef6b197f194ac643072b40ad754a27656993  app/libs/lib-decoder-ffmpeg-release.aar' \
+            '70d1186835a79c842320ef538d80e01a7269a372995a3470405074c96251b449  app/libs/lib-decoder-mpegh-release.aar' \
+            '128fff24bfc58012424ea89c605e1a592bf2e69c9c8e7dba041a6ce9f5c12768  app/libs/lib-datasource-rtmp-release.aar' \
+            'e8d5dd64efd96856d912d405125f16e1407e80d965210be3ab982b4e8cc69740  app/libs/lib-mpvplayer-release.aar' \
+            '6587e5504ab18d987a1f3dadbbd937cf9cb3e744b3182ee5558adc12f2eda35a  app/libs/lib-ui-danmaku-release.aar' \
+            | sha256sum -c -
+          ls -lh app/libs
+
       - name: Generate local.properties
         run: |
           set -euo pipefail
