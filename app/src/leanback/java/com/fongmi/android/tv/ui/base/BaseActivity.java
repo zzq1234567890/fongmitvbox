@@ -60,6 +60,9 @@ public abstract class BaseActivity extends AppCompatActivity {
         // Leanback is landscape-only; enforce in code as well as the manifest
         // so no page (e.g. translation settings) can open in portrait on phones.
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+        activityCount++;
+        accent = TvAccent.get();
+        if (accent.getTvOverlay() != 0) getTheme().applyStyle(accent.getTvOverlay(), true);
         super.onCreate(savedInstanceState);
         setContentView(getBinding().getRoot());
         EventBus.getDefault().register(this);
@@ -72,7 +75,11 @@ public abstract class BaseActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (accent != TvAccent.get()) recreate();
+        ThemePalette current = TvAccent.get();
+        if (accent != current) {
+            accent = current;
+            recreate();
+        }
     }
 
     @Override
