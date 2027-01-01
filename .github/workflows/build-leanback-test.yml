@@ -183,7 +183,7 @@ jobs:
       - name: Build leanback release APK
         run: |
           set -euo pipefail
-          ./gradlew :app:assembleLeanbackArm64_v8aRelease \
+          ./gradlew :app:assembleLeanbackRelease \
             --stacktrace \
             --no-daemon \
             -Pandroid.injected.signing.store.file="${GITHUB_WORKSPACE}/app/FongMi.jks" \
