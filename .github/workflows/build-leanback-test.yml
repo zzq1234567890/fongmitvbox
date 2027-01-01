@@ -1,4 +1,4 @@
-name: Build leanback APK (custom) v6 TEST
+name: Build leanback 32/64-bit APK (custom) v6 TEST
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build:
-    name: Build leanback arm64 APK (v6)
+    name: Build leanback arm64 + arm32 APKs (v6)
     runs-on: ubuntu-24.04
     env:
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -16,7 +16,7 @@ jobs:
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
       SHERPA_ONNX_VERSION: "1.13.2"
       SHERPA_ONNX_ENABLED: "true"
-      SHERPA_ONNX_ABIS: "arm64-v8a"
+      SHERPA_ONNX_ABIS: "arm64-v8a,armeabi-v7a"
     steps:
       # Always build the test branch (custom source),
       # regardless of which branch you pick in the "Run workflow" dropdown.
@@ -32,11 +32,14 @@ jobs:
           echo "Branch ref: $(git rev-parse --abbrev-ref HEAD)"
           echo "Commit: $(git rev-parse HEAD)"
 
-      - name: Read version from gradle.properties
+      - name: Read version from app/build.gradle
         id: ver
         run: |
-          VERSION_NAME=$(grep -E '^VERSION_NAME=' gradle.properties | cut -d= -f2 | tr -d '\r')
-          VERSION_CODE=$(grep -E '^VERSION_CODE=' gradle.properties | cut -d= -f2 | tr -d '\r')
+          set -euo pipefail
+          VERSION_NAME=$(grep -oP 'versionName\s+"\K[^"]+' app/build.gradle | head -1)
+          VERSION_CODE=$(grep -oP 'versionCode\s+\K[0-9]+' app/build.gradle | head -1)
+          test -n "$VERSION_NAME"
+          test -n "$VERSION_CODE"
           echo "name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
           echo "code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
           echo "Version: ${VERSION_NAME} (${VERSION_CODE})"
@@ -93,79 +96,57 @@ jobs:
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
 
-      - name: Prepare sherpa-onnx native libs
+      - name: Prepare sherpa-onnx native libs (arm64 + arm32)
         run: |
           set -euo pipefail
           if [ "${SHERPA_ONNX_ENABLED}" != "true" ]; then
             echo "sherpa-onnx disabled"
             exit 0
           fi
-          JNI_DIR="${GITHUB_WORKSPACE}/app/src/main/jniLibs/arm64-v8a"
-          mkdir -p "$JNI_DIR"
 
+          ABIS=$(printf '%s' "${SHERPA_ONNX_ABIS}" | tr ',' ' ')
           BASE="https://github.com/k2-fsa/sherpa-onnx/releases/download/v${SHERPA_ONNX_VERSION}"
-          API="https://api.github.com/repos/k2-fsa/sherpa-onnx/releases/tags/v${SHERPA_ONNX_VERSION}"
           WORK="${RUNNER_TEMP}/sherpa-onnx"
           rm -rf "$WORK"
           mkdir -p "$WORK"
           cd "$WORK"
 
-          URLS=""
-          JSON=$(curl -fsSL -H "Accept: application/vnd.github+json" "$API" || true)
-          if [ -n "$JSON" ]; then
-            URLS=$(echo "$JSON" | grep -o '"browser_download_url": *"[^"]*"' | cut -d'"' -f4 | grep -E 'android.*\.(tar\.bz2|tar\.gz|tgz|zip)$' || true)
-          fi
-
-          PICK=""
-          # Prefer an arm64-specific asset
-          while IFS= read -r U; do
-            [ -z "$U" ] && continue
-            case "$U" in
-              *arm64*|*aarch64*) PICK="$U"; break ;;
-            esac
-          done <<< "$URLS"
-          # Else take the first android asset
-          if [ -z "$PICK" ] && [ -n "$URLS" ]; then
-            PICK=$(echo "$URLS" | head -n 1)
-          fi
-          # Fallback to known names
-          if [ -z "$PICK" ]; then
-            for A in "sherpa-onnx-v${SHERPA_ONNX_VERSION}-android-arm64-v8a.tar.bz2" \
-                     "sherpa-onnx-v${SHERPA_ONNX_VERSION}-android.tar.bz2" \
-                     "sherpa-onnx-android.tar.bz2"; do
-              if curl -fL --retry 3 --retry-delay 2 -o "$A" "${BASE}/${A}"; then
-                PICK="${BASE}/${A}"
-                break
-              fi
-            done
-          fi
-          if [ -z "$PICK" ]; then
-            echo "::error::Could not find sherpa-onnx android release asset for v${SHERPA_ONNX_VERSION}"
+          FNAME="sherpa-onnx-v${SHERPA_ONNX_VERSION}-android.tar.bz2"
+          if ! curl -fL --retry 5 --retry-delay 10 --retry-all-errors -o "$FNAME" "${BASE}/${FNAME}"; then
+            echo "::error::Could not download ${BASE}/${FNAME}"
             exit 1
           fi
-          echo "Selected asset: $PICK"
-          FNAME=$(basename "$PICK")
-          if [ ! -f "$FNAME" ]; then
-            curl -fL --retry 3 --retry-delay 2 -o "$FNAME" "$PICK"
-          fi
-          case "$FNAME" in
-            *.zip) unzip -o "$FNAME" ;;
-            *) tar -xvf "$FNAME" ;;
-          esac
+          tar -xjf "$FNAME"
 
           echo "Extracted .so files:"
           find . -type f -name '*.so' | head -n 100 || true
 
-          find . -type f -path '*arm64-v8a*' -name '*.so' -exec cp -v {} "$JNI_DIR/" \; || true
+          for ABI in $ABIS; do
+            SRC=""
+            for D in $(find . -type d -name "$ABI"); do
+              if ls "$D"/libsherpa-onnx-jni.so >/dev/null 2>&1; then
+                SRC="$D"
+                break
+              fi
+            done
+            if [ -z "$SRC" ]; then
+              echo "::error::No sherpa-onnx native libs found for ABI ${ABI}"
+              exit 1
+            fi
+            DEST="${GITHUB_WORKSPACE}/app/src/main/jniLibs/${ABI}"
+            mkdir -p "$DEST"
+            cp -v "$SRC"/*.so "$DEST"/
+          done
 
           echo "jniLibs after prepare:"
           find "${GITHUB_WORKSPACE}/app/src/main/jniLibs" -type f | sort || true
 
-          SO_COUNT=$(find "${GITHUB_WORKSPACE}/app/src/main/jniLibs" -name '*.so' | wc -l)
-          if [ "$SO_COUNT" -eq 0 ]; then
-            echo "::error::No .so files in jniLibs after prepare"
-            exit 1
-          fi
+          for ABI in $ABIS; do
+            if [ ! -s "${GITHUB_WORKSPACE}/app/src/main/jniLibs/${ABI}/libsherpa-onnx-jni.so" ]; then
+              echo "::error::Missing libsherpa-onnx-jni.so for ABI ${ABI}"
+              exit 1
+            fi
+          done
 
       - name: Download sherpa-onnx Java API jar
         if: env.SHERPA_ONNX_ENABLED == 'true'
@@ -226,36 +207,51 @@ jobs:
         run: |
           find app/build/outputs -type f \( -name '*.apk' -o -name '*.aab' \) -print -exec ls -lh {} \; || true
 
-      - name: Verify APK signature
+      - name: Verify APK signatures
         if: always()
         run: |
           set -euo pipefail
-          APK=$(find app/build/outputs -name '*.apk' | head -n 1 || true)
-          if [ -z "$APK" ]; then
-            echo "No APK found to verify"
-            exit 0
-          fi
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name apksigner -type f 2>/dev/null | sort -V | tail -n 1 || true)
           if [ -z "$APKSIGNER" ]; then
             echo "apksigner not found; skip"
             exit 0
           fi
           echo "Using $APKSIGNER"
-          "$APKSIGNER" verify --verbose --print-certs "$APK" || true
+          FOUND=0
+          while IFS= read -r APK; do
+            [ -z "$APK" ] && continue
+            FOUND=1
+            echo "=== Verifying $APK ==="
+            "$APKSIGNER" verify --verbose --print-certs "$APK"
+          done < <(find app/build/outputs -name '*.apk' | sort)
+          if [ "$FOUND" -eq 0 ]; then
+            echo "No APK found to verify"
+          fi
 
-      - name: Prepare artifact folder
+      - name: Prepare artifact folder (arm64 + arm32)
         if: success()
         run: |
           set -euo pipefail
           rm -rf dist
           mkdir -p dist
-          APK=$(find app/build/outputs -name '*.apk' | head -n 1 || true)
-          if [ -z "$APK" ]; then
+          shopt -s nullglob
+          APKS=(app/build/outputs/apk/leanback/release/*.apk)
+          if [ "${#APKS[@]}" -eq 0 ]; then
             echo "No APK found"
             exit 1
           fi
-          cp -v "$APK" "dist/leanback-${{ steps.ver.outputs.name }}-arm64.apk"
+          for APK in "${APKS[@]}"; do
+            BASE=$(basename "$APK" .apk)
+            case "$BASE" in
+              *arm64_v8a*) ABI=arm64_v8a ;;
+              *armeabi_v7a*) ABI=armeabi_v7a ;;
+              *) ABI=${BASE##*-} ;;
+            esac
+            cp -v "$APK" "dist/leanback-${ABI}-${{ steps.ver.outputs.name }}.apk"
+          done
           ls -lh dist
+          test -f "dist/leanback-arm64_v8a-${{ steps.ver.outputs.name }}.apk"
+          test -f "dist/leanback-armeabi_v7a-${{ steps.ver.outputs.name }}.apk"
           (cd dist && sha256sum * | tee SHA256SUMS.txt)
 
       - name: Upload APK artifact
