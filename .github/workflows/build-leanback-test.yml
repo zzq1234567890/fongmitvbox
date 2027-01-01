@@ -167,6 +167,18 @@ jobs:
             exit 1
           fi
 
+      - name: Download sherpa-onnx Java API jar
+        if: env.SHERPA_ONNX_ENABLED == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p app/libs
+          base="https://github.com/k2-fsa/sherpa-onnx/releases/download/v${SHERPA_ONNX_VERSION}"
+          jar="app/libs/sherpa-onnx-${SHERPA_ONNX_VERSION}.jar"
+          curl -fL --retry 5 --retry-delay 20 --retry-all-errors -o "$jar" "${base}/sherpa-onnx-v${SHERPA_ONNX_VERSION}.jar"
+          curl -fsSL --retry 5 --retry-delay 20 --retry-all-errors -o /tmp/sherpa-checksum.txt "${base}/checksum.txt"
+          grep -F "sherpa-onnx-v${SHERPA_ONNX_VERSION}.jar" /tmp/sherpa-checksum.txt | awk -F'\t' -v f="$jar" '$1 == "sherpa-onnx-v" ENVIRON["SHERPA_ONNX_VERSION"] ".jar" {print $2 "  " f}' | sha256sum -c -
+          ls -lh "$jar"
+
       - name: Download player AARs
         run: |
           set -euo pipefail

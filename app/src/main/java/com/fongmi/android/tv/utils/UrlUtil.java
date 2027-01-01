@@ -46,19 +46,6 @@ public class UrlUtil {
         return uri != null && "proxy".equals(uri.getScheme()) ? Uri.parse(resolveProxy(uri.toString())) : uri;
     }
 
-    public static String getProxyPrefix() {
-        return Proxy.getUrl(true) + "?";
-    }
-
-    public static String resolveProxy(String url) {
-        return url.startsWith("proxy://") ? getProxyPrefix() + url.substring(8) : url;
-    }
-
-    @Nullable
-    public static Uri resolveProxy(@Nullable Uri uri) {
-        return uri != null && "proxy".equals(uri.getScheme()) ? Uri.parse(resolveProxy(uri.toString())) : uri;
-    }
-
     public static String convert(String url) {
         String scheme = UriUtil.scheme(url);
         String prefix = scheme + "://";

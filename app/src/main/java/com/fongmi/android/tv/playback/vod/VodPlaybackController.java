@@ -968,63 +968,6 @@ public class VodPlaybackController {
         return true;
     }
 
-    public void onPositionDiscontinuity(Player.PositionInfo oldPosition, Player.PositionInfo newPosition, int reason) {
-        if (oldPosition.mediaItemIndex != newPosition.mediaItemIndex) return;
-        if (reason == Player.DISCONTINUITY_REASON_SEEK || reason == Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT) onPlaybackSeek();
-        else if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION) applyRepeatOpening(oldPosition, newPosition);
-    }
-
-    private void applyRepeatOpening(Player.PositionInfo oldPosition, Player.PositionInfo newPosition) {
-        if (state.getPlayingRequest() == null || oldPosition.adGroupIndex != C.INDEX_UNSET || newPosition.adGroupIndex != C.INDEX_UNSET) return;
-        History history = currentHistory();
-        long opening = history == null ? 0 : history.getOpening();
-        if (opening <= 0 || opening <= newPosition.positionMs || opening >= oldPosition.positionMs) return;
-        Player player = getRepeatingPlayer();
-        int index = newPosition.mediaItemIndex;
-        if (player != null && player.getCurrentMediaItemIndex() == index && player.isCommandAvailable(Player.COMMAND_SEEK_TO_MEDIA_ITEM) && player.getCurrentPosition() < opening) player.seekTo(index, opening);
-    }
-
-    @Nullable
-    private Player getRepeatingPlayer() {
-        Player player = host.getNativeSkipPlayer();
-        return player != null && player.getRepeatMode() == Player.REPEAT_MODE_ONE ? player : null;
-    }
-
-    public void bindNativeSkip() {
-        VodPlayRequest request = state.getPlayingRequest();
-        Player source = request == null ? null : host.getNativeSkipPlayer();
-        if (isObservingNativeSkip(source)) return;
-        releaseNativeSkip();
-        if (source == null) return;
-        List<Region<SkipSegment>> regions = getNativeSkipRegions();
-        if (!regions.isEmpty()) nativeSkipObserver = new PlaybackRegionObserver<>(source, Clock.DEFAULT, regions, segment -> onNativeSkip(source, request, segment));
-    }
-
-    private boolean isObservingNativeSkip(Player player) {
-        return nativeSkipObserver != null && nativeSkipObserver.isObserving(player);
-    }
-
-    private List<Region<SkipSegment>> getNativeSkipRegions() {
-        List<Region<SkipSegment>> regions = new ArrayList<>();
-        History history = currentHistory();
-        for (SkipSegment segment : state.getQuality().getSkipSegments()) {
-            if (!VodSkipPolicy.isEnabled(history, segment)) continue;
-            long end = segment.isToEnd() ? C.TIME_UNSET : segment.getEnd();
-            regions.add(new Region<>(segment.getStart(), end, segment));
-        }
-        return regions;
-    }
-
-    private boolean onNativeSkip(Player source, VodPlayRequest request, SkipSegment segment) {
-        if (state.getPlayingRequest() != request || source != host.getNativeSkipPlayer()) return false;
-        History history = currentHistory();
-        long duration = host.getPlayerDuration();
-        if (isFixedEndingReached(history, source.getCurrentPosition(), duration)) return false;
-        if (segment.isToEnd()) return skipToEnd(history, duration);
-        host.seekPlayback(segment.getEnd());
-        return true;
-    }
-
     public void onTimeChanged(long time, long position, long duration) {
         VodPlayRequest request = state.getPlayingRequest();
         if (request == null || isEditingSkip()) return;

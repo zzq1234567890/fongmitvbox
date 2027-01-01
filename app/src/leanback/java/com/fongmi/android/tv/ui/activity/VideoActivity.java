@@ -129,40 +129,6 @@ import java.util.function.Consumer;
 
 public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, VodInput.Listener, ParseDialog.Listener, ArrayAdapter.OnClickListener, FlagAdapter.OnClickListener, EpisodeListDialog.Listener, QualityAdapter.OnClickListener, QuickAdapter.OnClickListener, Clock.Callback {
 
-    private static final int EPISODE_GRID_MAX_ROWS = 4;
-    private static final int EPISODE_LIST_CACHE_LIMIT = 16;
-    private static final int EPISODE_RANGE_SIZE = 20;
-    private static final int[] FOCUS_ORDER = {
-            R.id.flag,
-            R.id.quality,
-            R.id.episode,
-            R.id.array,
-            R.id.episodeGrid,
-            R.id.part,
-            R.id.quick
-    };
-
-    private final LruCache<Map<String, Integer>, EpisodeListMetrics> mEpisodeListCache = new LruCache<>(EPISODE_LIST_CACHE_LIMIT);
-    private final Runnable mEpisodeRefreshRunnable = this::runPendingEpisodeRefresh;
-    private AdapterEpisodeBinding mEpisodeMeasureBinding;
-    private EpisodeListMetrics mEpisodeMetrics;
-    private Flag mFocusFlag;
-    private Episode mFocusEpisode;
-    private String mEpisodeMeasureEnvKey;
-    private int mEpisodeAvailableWidth;
-    private boolean mEpisodePendingConfigRefresh;
-
-    private static final class EpisodeListMetrics {
-        final Set<String> titles;
-        final int averageWidth;
-        int rowHeight;
-
-        EpisodeListMetrics(Set<String> titles, int averageWidth) {
-            this.titles = titles;
-            this.averageWidth = averageWidth;
-        }
-    }
-
     private static final int EPISODE_GRID_COLUMNS = 2;
     private static final int EPISODE_GRID_MAX_ROWS = 4;
     private static final int EPISODE_LIST_CACHE_LIMIT = 16;

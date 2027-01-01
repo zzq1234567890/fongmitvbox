@@ -2688,16 +2688,6 @@ public class PlayerManager implements ParseCallback {
         return Objects.equals(source.drmConfiguration, failed.drmConfiguration) && PlaybackRequestHeaders.from(item).equals(PlaybackRequestHeaders.from(mpvDrmFailedItem));
     }
 
-    private boolean isMpvDrmFailedSource(PlaySpec spec) {
-        if (mpvDrmFailedItem == null) return false;
-        MediaItem item = MediaItemFactory.from(spec);
-        MediaItem.LocalConfiguration source = item.localConfiguration;
-        MediaItem.LocalConfiguration failed = mpvDrmFailedItem.localConfiguration;
-        if (source == null || failed == null) return false;
-        if (!source.uri.equals(failed.uri) || source.tag != failed.tag || !Objects.equals(source.mimeType, failed.mimeType)) return false;
-        return Objects.equals(source.drmConfiguration, failed.drmConfiguration) && PlaybackRequestHeaders.from(item).equals(PlaybackRequestHeaders.from(mpvDrmFailedItem));
-    }
-
     private void replaceEngine(PlayerEngine replacement) {
         if (isLiveTranslationContext()) captureLiveTranslationCarry();
         advanceSubtitleSelectionRevision();
