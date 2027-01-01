@@ -32,12 +32,13 @@
 
     <style name="SettingsListToolbar" parent="TranslationServiceToolbar">
         <item name="android:paddingEnd">@dimen/settings_list_inset</item>
+        <item name="android:gravity">center_vertical</item>
     </style>
 
     <style name="SettingsListToolbarAction">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">@dimen/settings_list_header_row_height</item>
-        <item name="android:background">@drawable/selector_button</item>
+        <item name="android:background">@drawable/selector_toolbar_action</item>
         <item name="android:focusable">true</item>
         <item name="android:focusableInTouchMode">true</item>
         <item name="android:gravity">center</item>
@@ -48,15 +49,21 @@
 
     <style name="TranslationServiceText">
         <item name="android:textSize">18sp</item>
+        <item name="android:layout_height">wrap_content</item>
     </style>
 
     <style name="TranslationServiceTabs" parent="Widget.Material3.TabLayout.OnSurface">
         <item name="android:layout_height">@dimen/settings_list_header_row_height</item>
+        <item name="tabTextAppearance">@style/TextAppearance.TranslationServiceTab</item>
     </style>
 
     <style name="TranslationServiceItem">
-        <item name="android:background">@drawable/selector_item</item>
+        <item name="android:background">@drawable/selector_navigation_item</item>
         <item name="android:focusable">true</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
     </style>
 
     <style name="Theme.Base" parent="Theme.Material3.Dark.NoActionBar">
@@ -93,22 +100,7 @@
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
     </style>
 
-    <style name="SettingsListToolbar" parent="TranslationServiceToolbar">
-        <item name="android:gravity">center_vertical</item>
-        <item name="android:paddingEnd">@dimen/settings_list_inset</item>
-    </style>
 
-    <style name="SettingsListToolbarAction">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">@dimen/settings_list_header_row_height</item>
-        <item name="android:background">@drawable/selector_toolbar_action</item>
-        <item name="android:focusable">true</item>
-        <item name="android:focusableInTouchMode">true</item>
-        <item name="android:gravity">center</item>
-        <item name="android:singleLine">true</item>
-        <item name="android:textColor">@color/white</item>
-        <item name="android:textSize">14sp</item>
-    </style>
 
     <style name="SettingsContent">
         <item name="android:layout_width">match_parent</item>
@@ -162,34 +154,13 @@
         <item name="android:padding">8dp</item>
     </style>
 
-    <style name="TranslationServiceText">
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:textSize">18sp</item>
-    </style>
 
-    <style name="TranslationServiceTabs" parent="Widget.Material3.TabLayout.OnSurface">
-        <item name="android:layout_height">@dimen/settings_list_header_row_height</item>
-        <item name="tabTextAppearance">@style/TextAppearance.TranslationServiceTab</item>
-    </style>
 
     <style name="TextAppearance.TranslationServiceTab" parent="TextAppearance.Material3.TitleSmall">
         <item name="android:textSize">16sp</item>
     </style>
 
-    <style name="TranslationServiceItem">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">@drawable/selector_navigation_item</item>
-        <item name="android:focusable">true</item>
-        <item name="android:gravity">center_vertical</item>
-        <item name="android:orientation">horizontal</item>
-    </style>
 
-    <style name="Widget.Tv.MaterialSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
-        <item name="thumbTint">@color/selector_switch_thumb</item>
-        <item name="trackTint">@color/selector_switch_track</item>
-        <item name="trackDecoration">@null</item>
-    </style>
 
     <style name="Widget.Tv.DropDown" parent="Widget.AppCompat.ListView.DropDown">
         <item name="android:listSelector">@drawable/shape_dialog_row_focus</item>

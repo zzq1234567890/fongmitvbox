@@ -36,6 +36,7 @@ public class OkDns implements Dns {
 
     private final ConcurrentHashMap<String, String> map;
     private final ConcurrentHashMap<String, Cached> cache;
+    private volatile Map<String, String> local = Map.of();
     // One client for every DoH configuration: setDoh used to build
     // a fresh OkHttpClient per switch, abandoning the old one's
     // pool/dispatcher threads and its pooled DoH connection.
@@ -77,8 +78,17 @@ public class OkDns implements Dns {
     }
 
     public void addAll(List<String> hosts) {
-        map.putAll(hosts.stream().filter(Objects::nonNull).map(host -> host.split("=", 2)).filter(splits -> splits.length == 2).collect(Collectors.toMap(s -> s[0].trim(), s -> s[1].trim(), (oldHost, newHost) -> newHost)));
+        map.putAll(parse(hosts));
         cache.clear();
+    }
+
+    public void setLocal(List<String> hosts) {
+        local = hosts.isEmpty() ? Map.of() : parse(hosts);
+        cache.clear();
+    }
+
+    private Map<String, String> parse(List<String> hosts) {
+        return hosts.stream().filter(Objects::nonNull).map(host -> host.split("=", 2)).filter(splits -> splits.length == 2).collect(Collectors.toMap(s -> s[0].trim(), s -> s[1].trim(), (oldHost, newHost) -> newHost));
     }
 
     private String get(String hostname) {
