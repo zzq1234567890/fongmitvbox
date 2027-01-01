@@ -23,6 +23,9 @@
                 style="@style/PlaybackDialogAction.Compact"
                 android:text="@string/audio_effect_reset" />
 
+        </com.fongmi.android.tv.ui.custom.DialogHeaderRow>
+    </com.google.android.flexbox.FlexboxLayout>
+
     <com.fongmi.android.tv.ui.custom.PlaybackSettingTabs
         android:id="@+id/tabGroup"
         style="@style/PlaybackDialogTabs"

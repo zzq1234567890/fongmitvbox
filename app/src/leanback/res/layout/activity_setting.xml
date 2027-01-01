@@ -352,7 +352,7 @@
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
-        <com.google.android.material.textview.MaterialTextView
+        <androidx.appcompat.widget.LinearLayoutCompat
             android:id="@+id/backupMenu"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
