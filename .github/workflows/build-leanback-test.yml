@@ -71,13 +71,13 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+          packages: "platform-tools platforms;android-37.0 build-tools;37.0.0"
 
       - name: Install Android SDK packages
         run: |
           set -euo pipefail
           yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" "cmake;3.22.1" "ndk;28.2.13676358"
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "platform-tools" "cmake;3.22.1" "ndk;28.2.13676358"
 
       - name: Show Java / SDK versions
         run: |
@@ -166,6 +166,19 @@ jobs:
             echo "::error::No .so files in jniLibs after prepare"
             exit 1
           fi
+
+      - name: Generate local.properties
+        run: |
+          set -euo pipefail
+          esc() { printf '%s' "$1" | sed 's/\\/\\\\/g'; }
+          {
+            echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+            echo "storeFile=${GITHUB_WORKSPACE}/app/FongMi.jks"
+            echo "keyAlias=${KEY_ALIAS}"
+            echo "storePassword=$(esc "$KEYSTORE_PASSWORD")"
+            echo "keyPassword=$(esc "$KEY_PASSWORD")"
+          } > local.properties
+          ls -lh app/FongMi.jks local.properties
 
       - name: Build leanback release APK
         run: |
