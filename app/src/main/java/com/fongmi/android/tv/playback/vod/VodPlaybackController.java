@@ -39,6 +39,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.LongConsumer;
 import java.util.stream.Collectors;
+import com.fongmi.android.tv.utils.Util;
 
 public class VodPlaybackController {
 
@@ -62,6 +63,7 @@ public class VodPlaybackController {
     private SkipSegment activeSkip;
     private boolean manualEndingTriggered;
     private PlaybackRegionObserver<SkipSegment> nativeSkipObserver;
+    @Nullable private VodSkipEditor skipEditor;
 
     public VodPlaybackController(VodPlaybackHost host, VodDataSource dataSource, VodPlaybackState state) {
         this.host = host;
@@ -1065,6 +1067,10 @@ public class VodPlaybackController {
         return skipEditor != null && skipEditor.isCurrent();
     }
 
+    private boolean isScrubbing(Player player) {
+        return player != null && host.isSeekPreviewActive();
+    }
+
     public void finishSkipEdit(VodSkipEditor editor, @Nullable LongConsumer save) {
         finishSkipEdit(editor, save, false);
     }
@@ -1087,7 +1093,7 @@ public class VodPlaybackController {
         } finally {
             restoreSkipPlayback(editor);
         }
-        if (savePosition && !editor.isOpening() && editor.isCurrent()) skipFixedEnding(currentHistory(), editor.getDuration(), state.getPlayingRequest());
+        if (savePosition && !editor.isOpening() && editor.isCurrent()) skipUnmanagedEnding(currentHistory(), editor.getDuration(), state.getPlayingRequest());
     }
 
     private void restoreSkipPlayback(VodSkipEditor editor) {
@@ -1175,7 +1181,7 @@ public class VodPlaybackController {
         host.renderFlagSelection(flag);
         host.renderEpisodes(flag.getEpisodes());
         if (state.hasEpisode() && state.getEpisode().isSelected()) host.renderEpisodeSelection(state.getEpisode());
-        if (state.getPlayingRequest() != null) renderPlaybackInfo(state.getQuality());
+        if (state.getPlayingRequest() != null) host.renderQuality(state.getQuality(), hasQualityRow(state.getQuality()));
     }
 
     private void fallbackDetail() {

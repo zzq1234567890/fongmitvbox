@@ -56,7 +56,7 @@ final class ViewModelSearchRunner {
         futures.clear();
     }
 
-    private void execute(Callable<Result> callable, int current, Consumer<Result> onResult) {
+    private void execute(Callable<Result> callable, int current, Consumer<Result> onResult, Runnable onFinished) {
         ListenableFuture<Result> future = Task.submitLarge(callable, Constant.TIMEOUT_SEARCH);
         futures.add(future);
         Futures.addCallback(future, Task.callback(

@@ -2,6 +2,8 @@ package com.fongmi.android.tv.ui.dialog;
 
 import android.view.View;
 
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.Player;
 import androidx.media3.common.text.SubtitleOffsets;
@@ -23,6 +25,7 @@ final class SubtitleOffsetPanel {
 
     private final ViewSubtitleOffsetBinding binding;
     private final PlayerManager player;
+    @Nullable private AlertDialog resetDialog;
 
     SubtitleOffsetPanel(ViewSubtitleOffsetBinding binding, PlayerManager player) {
         this.binding = binding;

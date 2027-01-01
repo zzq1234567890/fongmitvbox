@@ -28,7 +28,7 @@ public class CollectViewModel extends SiteViewModel {
     public void search(List<Site> sites, String keyword) {
         if (sites.isEmpty() || !pages.getValue().isEmpty()) return;
         pages.setValue(Collections.singletonList(Collect.all()));
-        searchContent(sites, keyword, this::onResult);
+        searchSources(sites, keyword, this::onResult, () -> {});
     }
 
     private void onResult(Result result) {

@@ -109,6 +109,7 @@ import java.util.WeakHashMap;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import android.view.ViewConfiguration;
 
 public abstract class PlaybackActivity extends BaseActivity implements MediaController.Listener, Player.Listener, ServiceConnection {
 
@@ -976,6 +977,17 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
 
     protected boolean isScrubbing() {
         return getSeekView().isScrubbing();
+    }
+
+    public boolean isSeekPreviewActive() {
+        return isScrubbing();
+    }
+
+    private void cancelSeekPreview() {
+        if (getSeekView() != null) getSeekView().cancelScrubbing();
+    }
+
+    protected void updatePlaybackTimerControl() {
     }
 
     private void syncSeekPlayer() {

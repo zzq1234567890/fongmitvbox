@@ -52,6 +52,7 @@ import com.google.common.base.Supplier;
 
 import java.util.List;
 import java.io.File;
+import java.util.ArrayList;
 
 final class ExoPlayerSession {
 

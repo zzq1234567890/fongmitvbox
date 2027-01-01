@@ -281,6 +281,8 @@ public final class BrowserWebView extends WebView {
         reportPlaying(false);
     }
 
+    private boolean videoLoopSuppressed;
+
     public void setVideoLoopSuppressed(boolean suppressed) {
         if (released || !playbackActive || videoLoopSuppressed == suppressed) return;
         videoLoopSuppressed = suppressed;

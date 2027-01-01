@@ -11,6 +11,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
+import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.Observer;
 
 import com.fongmi.android.tv.R;
@@ -19,6 +20,8 @@ import com.fongmi.android.tv.ui.activity.PlaybackActivity;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Util;
 import com.google.android.material.color.MaterialColors;
+
+import java.util.function.Supplier;
 
 final class PlaybackDialog {
 
@@ -69,5 +72,13 @@ final class PlaybackDialog {
 
     static boolean usesSideSheet(FragmentActivity activity) {
         return Util.isLeanback() || ResUtil.isLand(activity);
+    }
+
+    static void showSetting(FragmentActivity activity, String tag,
+                            Supplier<? extends DialogFragment> bottomSheet,
+                            Supplier<? extends DialogFragment> sideSheet) {
+        FragmentManager manager = activity.getSupportFragmentManager();
+        if (manager.isStateSaved() || manager.findFragmentByTag(tag) != null) return;
+        (usesSideSheet(activity) ? sideSheet.get() : bottomSheet.get()).show(manager, tag);
     }
 }

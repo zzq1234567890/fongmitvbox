@@ -99,14 +99,13 @@ public final class DanmakuSearchDialog extends BaseListSheetDialog implements Da
 
     @Override
     protected void initView() {
-        if (requireDialog() instanceof SideSheetDialog) binding.recycler.setMaxHeight(0);
         binding.recycler.setAdapter(adapter);
         binding.recycler.setItemAnimator(null);
         binding.recycler.setHasFixedSize(false);
-        binding.recycler.addItemDecoration(new SpaceItemDecoration(1, 16));
+        binding.recycler.addItemDecoration(new SpaceItemDecoration(16));
         binding.searchBar.searchButton.setContentDescription(getText(R.string.dialog_action_search_danmaku));
         binding.searchBar.searchSource.setContentDescription(getText(R.string.dialog_action_search_settings));
-        binding.searchBar.searchSource.setImageResource(R.drawable.ic_action_setting);
+        binding.searchBar.searchSource.setIconResource(R.drawable.ic_action_setting);
         PlaybackDialog.observe(this, this::bindPlayer);
     }
 

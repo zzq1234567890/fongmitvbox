@@ -27,6 +27,7 @@ import com.github.catvod.utils.RuntimeModule;
 import com.google.gson.Gson;
 
 import java.io.IOException;
+import com.fongmi.android.tv.db.WebDavSync;
 
 // Degraded: upstream implements BdjRuntime.Provider, but the compat
 // shim's BdjRuntime has no Provider interface yet; the method below is

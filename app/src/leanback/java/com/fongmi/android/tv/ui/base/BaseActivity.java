@@ -27,6 +27,14 @@ import org.greenrobot.eventbus.ThreadMode;
 
 import com.fongmi.android.tv.setting.ThemePalette;
 import me.jessyan.autosize.AutoSizeCompat;
+import com.fongmi.android.tv.api.config.LiveConfig;
+import com.fongmi.android.tv.api.config.VodConfig;
+import com.fongmi.android.tv.api.node.NodeRuntime;
+import com.fongmi.android.tv.player.extractor.Source;
+import com.fongmi.android.tv.server.Server;
+import com.fongmi.android.tv.service.DLNARendererService;
+import com.fongmi.android.tv.service.PlaybackService;
+import com.fongmi.android.tv.setting.TvAccent;
 
 public abstract class BaseActivity extends AppCompatActivity {
 

@@ -86,6 +86,10 @@ public interface VodPlaybackHost {
         resetPlaybackForError(message, false);
     }
 
+    default boolean isSeekPreviewActive() {
+        return false;
+    }
+
     default boolean isSourcePlaybackReady() {
         return false;
     }

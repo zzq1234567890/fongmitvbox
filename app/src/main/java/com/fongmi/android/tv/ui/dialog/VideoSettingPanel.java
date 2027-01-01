@@ -66,6 +66,7 @@ final class VideoSettingPanel implements Player.Listener {
     private final PlayerManager player;
     @Nullable private final Player eventSource;
     private final MotionSettingPanel motionPanel;
+    @Nullable private final MpvDeinterlaceSettingPanel deinterlacePanel;
     private int currentTab;
     private boolean previewOriginal;
     private boolean effectsSupported;

@@ -163,6 +163,10 @@ public final class DanmakuPlayerViewController implements AutoCloseable {
         invalidate();
     }
 
+    /** Degraded: no subtitle transcript support in the hybrid danmaku shim. */
+    public void setTranscriptRequested(boolean requested) {
+    }
+
     /** Spawns the user's own comment as a scrolling item. */
     public void sendNow(String text) {
         if (text == null || text.isEmpty()) return;

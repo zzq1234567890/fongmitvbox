@@ -19,6 +19,7 @@ import com.google.gson.annotations.SerializedName;
 import java.lang.reflect.Type;
 import java.util.Collections;
 import java.util.List;
+import com.google.gson.reflect.TypeToken;
 
 @Entity(indices = @Index(value = {"url", "type"}, unique = true))
 public class Config {

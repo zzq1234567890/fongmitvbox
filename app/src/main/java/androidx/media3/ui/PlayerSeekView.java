@@ -199,6 +199,11 @@ public class PlayerSeekView extends FrameLayout {
         return scrubbing;
     }
 
+    /** Degraded: no seek-preview start position in the public media3 time bar. */
+    public long getScrubPreviewStartPosition() {
+        return androidx.media3.common.C.TIME_UNSET;
+    }
+
     /**
      * Cancels an in-progress scrub without seeking: the bar and
      * position text revert to the player's position, and the

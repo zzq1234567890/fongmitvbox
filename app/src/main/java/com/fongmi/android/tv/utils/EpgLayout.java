@@ -38,6 +38,10 @@ public final class EpgLayout {
         return item.getTime(date -> formatDate(context, today, date));
     }
 
+    public static String getDateLabel(Context context, LocalDate today, LocalDate date) {
+        return formatDate(context, today, date);
+    }
+
     static String formatDate(Context context, LocalDate today, LocalDate date) {
         if (date.getYear() != today.getYear()) return Formatters.DATE.format(date);
         long offset = date.toEpochDay() - today.toEpochDay();

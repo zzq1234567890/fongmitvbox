@@ -35,6 +35,7 @@ public abstract class BaseBottomSheetDialog extends BottomSheetDialogFragment {
             onBackInvoked();
         }
     };
+    private final PlaybackSheetAppearance appearance = new PlaybackSheetAppearance(this, this::updatesSheetPresentation, this::usesSideSheet);
     private DialogHostLayout hostLayout;
     private View insetContent;
     private int keyboardHeight;

@@ -17,6 +17,7 @@ import com.fongmi.android.tv.setting.SpeedSetting;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import androidx.media3.common.MediaChapter;
 
 public final class ExoCommand {
 

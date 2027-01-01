@@ -366,7 +366,7 @@ public class LivePlaybackController {
     public void selectLine(Channel channel, int position) {
         if (channel != state.getChannel() || position < 0 || position >= channel.getUrls().size() || position == channel.getIndex()) return;
         channel.setIndex(position);
-        playLine(channel, false);
+        requestLive(false);
     }
 
     private void switchLine(boolean next, boolean show) {

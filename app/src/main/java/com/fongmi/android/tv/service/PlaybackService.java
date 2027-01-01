@@ -1151,6 +1151,7 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
 
         private final NavigationCallback owner;
         private final Consumer<Boolean> onReplaced;
+        private final com.fongmi.android.tv.utils.Timer timer = new com.fongmi.android.tv.utils.Timer(com.fongmi.android.tv.App.get(), () -> {});
         private String controlId = UUID.randomUUID().toString();
         private WebPlayback webPlayback;
 

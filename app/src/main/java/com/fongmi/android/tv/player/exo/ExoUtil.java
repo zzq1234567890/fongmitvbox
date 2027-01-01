@@ -41,8 +41,15 @@ import com.github.catvod.utils.Auth;
 
 import java.util.ArrayList;
 import java.util.List;
+import androidx.media3.exoplayer.audio.DefaultAudioSink;
+import androidx.media3.exoplayer.text.TextRenderer;
 
 public final class ExoUtil {
+
+    /** Degraded: public ExoPlayer has no Vulkan video output switch. */
+    public static boolean isVulkanEnabled() {
+        return false;
+    }
 
     public static ExoPlayer buildPlayer(DefaultPreloadManager.Builder preloadManagerBuilder, PriorityTaskManager priorityTaskManager) {
         // Degraded: upstream sets setStuckRebufferingDetectionTimeoutMs

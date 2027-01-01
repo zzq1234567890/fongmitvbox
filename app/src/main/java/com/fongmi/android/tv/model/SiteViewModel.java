@@ -90,7 +90,15 @@ public class SiteViewModel extends ViewModel {
     }
 
     public void searchContent(List<Site> sites, String keyword, boolean quick) {
-        searches.start(sites, site -> new SearchTask(site, keyword, quick, "1"), search::setValue);
+        searchSources(sites, keyword, quick, result::setValue, () -> {});
+    }
+
+    public void searchSources(List<Site> sites, String keyword, Consumer<Result> onResult, Runnable onComplete) {
+        searchSources(sites, keyword, false, onResult, onComplete);
+    }
+
+    private void searchSources(List<Site> sites, String keyword, boolean quick, Consumer<Result> onResult, Runnable onComplete) {
+        searches.start(sites, site -> new SearchTask(site, keyword, quick, "1"), onResult, onComplete);
     }
 
     private void execute(TaskType type, MutableLiveData<Result> liveData, Callable<Result> callable) {

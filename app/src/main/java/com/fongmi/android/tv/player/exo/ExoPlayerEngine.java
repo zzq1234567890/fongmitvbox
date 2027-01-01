@@ -166,6 +166,16 @@ public class ExoPlayerEngine implements PlayerEngine, AnalyticsListener {
         return session.hasSettingsChanged();
     }
 
+    private boolean deinterlacingEnabled;
+
+    public boolean isDeinterlacingEnabled() {
+        return deinterlacingEnabled;
+    }
+
+    public void setDeinterlacingEnabled(boolean enabled) {
+        this.deinterlacingEnabled = enabled;
+    }
+
     @Override
     public boolean canReuseForPreload() {
         return !isDeinterlacingEnabled() && !session.hasPlaybackSettingsChanged();

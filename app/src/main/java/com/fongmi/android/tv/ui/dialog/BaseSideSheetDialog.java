@@ -24,12 +24,45 @@ import com.google.android.material.sidesheet.SideSheetDialog;
 
 public abstract class BaseSideSheetDialog extends AppCompatDialogFragment {
 
+    private final PlaybackSheetAppearance appearance = new PlaybackSheetAppearance(this, this::updatesSheetPresentation, this::usesSideSheet);
     private final DialogHostLayout hostLayout = new DialogHostLayout(this::applySheetWidth);
 
     protected abstract ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container);
 
     protected int getWidth(View host) {
         return getDefaultWidth(host);
+    }
+
+    protected int getSideSheetWidth(View host) {
+        return getWidth(host);
+    }
+
+    protected boolean followsPlaybackTheme() {
+        return false;
+    }
+
+    protected boolean allowsSheetDragging() {
+        return false;
+    }
+
+    protected boolean updatesSheetPresentation() {
+        return false;
+    }
+
+    protected boolean usesSideSheet() {
+        return true;
+    }
+
+    protected void updateSheetSize() {
+        hostLayout.update();
+    }
+
+    final void refreshSheetAppearance() {
+        appearance.schedule();
+    }
+
+    protected final boolean isRebuildingSheet() {
+        return appearance.isRebuilding();
     }
 
     static int getDefaultWidth(View host) {
@@ -93,6 +126,18 @@ public abstract class BaseSideSheetDialog extends AppCompatDialogFragment {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        appearance.schedule();
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration config) {
+        super.onConfigurationChanged(config);
+        appearance.schedule();
+    }
+
+    @Override
     public void onStart() {
         super.onStart();
         hostLayout.start(requireActivity());
@@ -102,6 +147,12 @@ public abstract class BaseSideSheetDialog extends AppCompatDialogFragment {
     public void onStop() {
         hostLayout.stop();
         super.onStop();
+    }
+
+    @Override
+    public void onDestroyView() {
+        appearance.cancel();
+        super.onDestroyView();
     }
 
     private void applySheetWidth(View host) {

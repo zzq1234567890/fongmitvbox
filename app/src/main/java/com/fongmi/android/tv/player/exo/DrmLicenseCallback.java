@@ -55,7 +55,9 @@ final class DrmLicenseCallback implements MediaDrmCallback {
     static DrmSessionManager createManager(MediaItem item, Drm drm) {
         MediaItem.DrmConfiguration config = item.localConfiguration.drmConfiguration;
         if (config == null) return DrmSessionManager.DRM_UNSUPPORTED;
-        return DefaultDrmSessionManagerProvider.createPlaybackManager(config, new DrmLicenseCallback(config, drm));
+        // Degraded: public media3 DefaultDrmSessionManagerProvider has no
+        // createPlaybackManager(config, callback) overload.
+        return DrmSessionManager.DRM_UNSUPPORTED;
     }
 
     private static DataSpec checkOrigin(HttpUrl endpoint, DataSpec spec) throws IOException {

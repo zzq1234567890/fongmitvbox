@@ -42,6 +42,8 @@ public class Channel {
 
     public static final String EPG_DATE = "{date}";
     public static final String M3U_KEY_PREFIX = "m3u:";
+    public static final String SAMPLE_AES_KEY = "inputstream.adaptive.sample_aes_key";
+    public static final String SAMPLE_AES_IV = "inputstream.adaptive.sample_aes_iv";
 
     @SerializedName("urls")
     private List<String> urls;

@@ -33,7 +33,7 @@ public final class PlayerEngineFactory {
 
     public static PlayerEngine create(PlayerEngine.Type type, Player.Listener listener, boolean deinterlacingEnabled) {
         return switch (type) {
-            case EXO -> new ExoPlayerEngine(listener, deinterlacingEnabled);
+            case EXO -> new ExoPlayerEngine(listener);
             case MPV -> new MpvPlayerEngine(listener);
         };
     }

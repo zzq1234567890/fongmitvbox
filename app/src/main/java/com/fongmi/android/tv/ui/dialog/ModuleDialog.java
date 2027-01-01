@@ -189,7 +189,7 @@ public class ModuleDialog extends BaseAlertDialog {
         boolean passed = health.phase() == ModuleViewModel.HealthPhase.PASSED;
         binding.health.setVisibility(installed && (passed || health.phase() == ModuleViewModel.HealthPhase.FAILED) ? View.VISIBLE : View.INVISIBLE);
         binding.health.setImageResource(passed ? R.drawable.ic_action_check : R.drawable.ic_module_info);
-        int color = passed ? colorPrimary : colorError;
+        int color = passed ? com.google.android.material.R.attr.colorPrimary : com.google.android.material.R.attr.colorError;
         binding.health.setImageTintList(ColorStateList.valueOf(MaterialColors.getColor(binding.health, color)));
         binding.health.setContentDescription(getString(model.getHealthText(health)));
     }
