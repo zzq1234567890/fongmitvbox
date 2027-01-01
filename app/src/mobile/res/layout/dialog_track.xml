@@ -39,23 +39,9 @@
             android:visibility="gone"
             tools:visibility="visible" />
 
-            <com.fongmi.android.tv.ui.custom.DialogActionView
-                android:id="@+id/translate"
-                style="@style/DialogSurfaceIconButton"
-                android:layout_marginEnd="4dp"
-                android:contentDescription="@string/content_translate"
-                app:icon="@drawable/ic_action_translate"
-                android:visibility="gone"
-                tools:visibility="visible" />
+            
 
-            <com.fongmi.android.tv.ui.custom.DialogActionView
-                android:id="@+id/search"
-                style="@style/DialogIconButton"
-                android:contentDescription="@string/dialog_action_search_subtitles"
-                android:layout_marginEnd="4dp"
-                app:icon="@drawable/ic_action_search"
-                android:visibility="gone"
-                tools:visibility="visible" />
+            
 
             <com.fongmi.android.tv.ui.custom.DialogActionView
                 android:id="@+id/choose"

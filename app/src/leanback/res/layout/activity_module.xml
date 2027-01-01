@@ -46,12 +46,7 @@
                 style="@style/IncludeRowLayout.Spaced"
                 layout="@layout/item_module" />
 
-            <include
-                android:id="@+id/ocr"
-                layout="@layout/item_module"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" />
+            
 
             <include
                 android:id="@+id/bdj"
@@ -63,12 +58,7 @@
                 style="@style/IncludeRowLayout.Spaced"
                 layout="@layout/item_module" />
 
-            <include
-                android:id="@+id/silero"
-                layout="@layout/item_module"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" />
+            
 
             <include
                 android:id="@+id/python"
@@ -95,12 +85,7 @@
                 style="@style/IncludeRowLayout.Spaced"
                 layout="@layout/item_module" />
 
-            <include
-                android:id="@+id/newpipe"
-                layout="@layout/item_module"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" />
+            
 
         </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.core.widget.NestedScrollView>

@@ -61,31 +61,7 @@
         <androidx.appcompat.widget.LinearLayoutCompat
             style="@style/PlaybackDialogBody.Column">
 
-            <com.fongmi.android.tv.ui.custom.PlaybackSettingTabs
-                android:id="@+id/tabGroup"
-                style="@style/PlaybackDialogTabs">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/tabAppearance"
-                    style="@style/PlaybackSettingTab"
-                    android:text="@string/subtitle_tab_appearance" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/tabAdjust"
-                    style="@style/PlaybackSettingTab"
-                    android:text="@string/subtitle_tab_adjust" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/tabOffset"
-                    style="@style/PlaybackSettingTab"
-                    android:text="@string/setting_tab_offset" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/tabAdvanced"
-                    style="@style/PlaybackSettingTab"
-                    android:text="@string/subtitle_tab_advanced" />
-
-            </com.fongmi.android.tv.ui.custom.PlaybackSettingTabs>
+            
 
             <include
                 android:id="@+id/appearance"

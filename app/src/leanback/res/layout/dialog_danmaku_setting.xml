@@ -62,32 +62,7 @@
         <androidx.appcompat.widget.LinearLayoutCompat
             style="@style/PlaybackDialogBody.Column">
 
-            <com.fongmi.android.tv.ui.custom.PlaybackSettingTabs
-                android:id="@+id/tabGroup"
-                style="@style/PlaybackDialogTabs">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/tabAppearance"
-                    style="@style/PlaybackSettingTab"
-                    android:nextFocusDown="@id/textBoldSwitch"
-                    android:text="@string/danmaku_section_appearance" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/tabTiming"
-                    style="@style/PlaybackSettingTab"
-                    android:text="@string/danmaku_section_timing" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/tabDensity"
-                    style="@style/PlaybackSettingTab"
-                    android:text="@string/danmaku_section_density" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/tabDisplay"
-                    style="@style/PlaybackSettingTab"
-                    android:text="@string/danmaku_section_display" />
-
-            </com.fongmi.android.tv.ui.custom.PlaybackSettingTabs>
+            
 
             <include
                 android:id="@+id/appearance"
