@@ -169,20 +169,6 @@ public final class SpiderDialog implements LifecycleEventObserver {
         return content;
     }
 
-    private static LinearLayout createContent(Context context) {
-        int inset = ResUtil.dp2px(context, 24);
-        int spacing = ResUtil.dp2px(context, 8);
-        LinearLayout content = new LinearLayout(context);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(inset, spacing, inset, 0);
-        GradientDrawable divider = new GradientDrawable();
-        divider.setColor(Color.TRANSPARENT);
-        divider.setSize(0, spacing);
-        content.setDividerDrawable(divider);
-        content.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
-        return content;
-    }
-
     private void bindMessage(LinearLayout content, boolean copyable) {
         message = new MaterialTextView(content.getContext());
         message.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge);

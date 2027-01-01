@@ -11,6 +11,9 @@ import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
+import androidx.recyclerview.widget.RecyclerView;
+import com.fongmi.android.tv.event.ConfigEvent;
+import com.fongmi.android.tv.model.CollectViewModel;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Collect;
 import com.fongmi.android.tv.bean.Site;

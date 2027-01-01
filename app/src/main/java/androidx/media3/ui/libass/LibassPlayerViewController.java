@@ -55,6 +55,23 @@ import androidx.media3.ui.SubtitleView;
  */
 public final class LibassPlayerViewController implements AutoCloseable {
 
+    /**
+     * Compatibility interface for subtitle drag targets used by the
+     * mobile subtitle-drag gesture. In the hybrid compat build there
+     * is no libass bitmap subtitle positioning, so no target is
+     * produced and the gesture is disabled (degraded).
+     */
+    public interface SubtitleDragTarget {
+
+        boolean isCurrent();
+
+        boolean isSecondary();
+
+        void setBottomPosition(float fraction);
+
+        float getBottomPosition(float deltaY);
+    }
+
     private final Player player;
     private final LibassPlaybackSession session;
     private final LibassSubtitleController subtitleController;
@@ -139,6 +156,15 @@ public final class LibassPlayerViewController implements AutoCloseable {
         this.primaryVisible = primaryVisible;
         this.secondaryVisible = secondaryVisible;
         applyVisibility();
+    }
+
+    /**
+     * Degraded: no libass bitmap subtitle layer to hit-test in the
+     * hybrid compat build, so subtitle dragging is unavailable.
+     */
+    @Nullable
+    public SubtitleDragTarget getSubtitleDragTarget(PlayerView view, float x, float y, float reach) {
+        return null;
     }
 
     @Override

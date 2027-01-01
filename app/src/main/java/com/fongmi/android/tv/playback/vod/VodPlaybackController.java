@@ -25,6 +25,7 @@ import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.SkipSegment;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.playback.PlaybackResult;
+import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.player.extractor.SabrSource;
 import com.fongmi.android.tv.player.extractor.Source;
 import com.fongmi.android.tv.utils.Notify;
@@ -794,21 +795,6 @@ public class VodPlaybackController {
     private void reloadPlayback() {
         preparePlaybackReload();
         requestSelectedEpisode();
-    }
-
-    private void reloadForReplay() {
-        preparePlaybackReload();
-        if (!restoreSelectedEpisode()) return;
-        Flag flag = state.getFlag();
-        Episode episode = state.getEpisode();
-        VodPlayRequest request = state.createRequest(host.getVodKey(), flag, episode, C.TIME_UNSET);
-        requestPlayer(flag, episode, request.asReplay());
-    }
-
-    private void preparePlaybackReload() {
-        preloader.clear();
-        host.stopPlaybackForRefresh();
-        restorePlaybackSelection(state.getPlayingRequest());
     }
 
     private void reloadForReplay() {

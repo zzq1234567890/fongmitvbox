@@ -651,22 +651,6 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     private boolean openEpg(Channel item) {
-        if (mChannel == null || !mChannel.equals(item)) return false;
-        if (mChannel.getGroup() != null && mGroup != null && !mChannel.getGroup().equals(mGroup)) return false;
-        Epg epg = mChannel.getGuide(getZoneId());
-        if (epg.getList().isEmpty()) return false;
-        EpgData selected = mLive.getGuideSelection(epg.getCurrent());
-        setEpg(epg, selected);
-        int position = epg.getList().indexOf(selected);
-        if (position >= 0) mBinding.epgData.setSelectedPosition(position);
-        mBinding.epgData.setVisibility(View.VISIBLE);
-        mBinding.channel.setVisibility(View.GONE);
-        mBinding.group.setVisibility(View.GONE);
-        mBinding.epgData.requestFocus();
-        return true;
-    }
-
-    private boolean openEpg(Channel item) {
         if (mChannel == null || !mChannel.equals(item) || !mChannel.getGroup().equals(mGroup)) return false;
         if (mEpgDialog != null) return true;
         ZoneId zoneId = getZoneId();

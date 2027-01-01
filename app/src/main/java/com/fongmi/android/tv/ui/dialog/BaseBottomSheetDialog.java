@@ -11,6 +11,8 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 
 import androidx.activity.ComponentDialog;
+import android.content.Context;
+import android.content.res.Configuration;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;

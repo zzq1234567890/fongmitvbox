@@ -1,7 +1,6 @@
 package com.fongmi.android.tv.player.mpv;
 
 import androidx.media3.mpvplayer.MpvPlayer;
-import androidx.media3.mpvplayer.MpvScriptClient;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.utils.ResUtil;

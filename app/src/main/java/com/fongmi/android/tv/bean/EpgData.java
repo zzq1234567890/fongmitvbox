@@ -106,6 +106,17 @@ public class EpgData {
         return range.isEmpty() ? title : range + "  " + title;
     }
 
+    public String getClockRange() {
+        String start = getStart();
+        String end = getEnd();
+        if (start.isEmpty() || end.isEmpty()) return "";
+        return clock(start) + " ~ " + clock(end);
+    }
+
+    private static String clock(String time) {
+        return time.length() >= 16 ? time.substring(11, 16) : time;
+    }
+
     public String getTime() {
         return getTime(Formatters.EPG_DATE::format);
     }

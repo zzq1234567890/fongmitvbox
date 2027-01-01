@@ -16,6 +16,8 @@ import com.fongmi.android.tv.db.WebDavSync;
 import com.github.catvod.utils.Prefers;
 import com.google.gson.annotations.SerializedName;
 
+import java.lang.reflect.Type;
+import java.util.Collections;
 import java.util.List;
 
 @Entity(indices = @Index(value = {"url", "type"}, unique = true))

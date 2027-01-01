@@ -9,7 +9,6 @@ import android.content.SharedPreferences;
 import androidx.annotation.Nullable;
 import androidx.media3.common.C;
 import androidx.media3.common.DecoderMode;
-import androidx.media3.mpvplayer.MpvDecoderMode;
 
 import com.github.catvod.utils.Prefers;
 import com.github.catvod.utils.RuntimeModule;

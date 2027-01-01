@@ -108,6 +108,7 @@ import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.google.gson.JsonObject;
 
+import androidx.media3.exoplayer.ExoPlayer;
 import org.json.JSONException;
 
 import java.util.ArrayList;
@@ -160,6 +161,8 @@ public class PlayerManager implements ParseCallback {
     private PreloadRequest preloadRequest;
     @Nullable private AudioLanguageChoice audioLanguageChoice;
     private PlayerEngine engine;
+    @Nullable private Integer suppressedRepeatMode;
+    private boolean deinterlacingEnabled;
     private ParseJob parseJob;
     private PlaySpec spec;
     @Nullable private volatile SourceInfo playbackSource;

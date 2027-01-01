@@ -7,6 +7,7 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.media3.common.util.HlsSampleAesConfig;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.api.config.VodConfig;
@@ -82,6 +83,8 @@ public class Result implements Parcelable {
     private transient File torrentFile;
     private transient boolean direct;
     private transient PlaybackReporter.Target playbackReporter;
+    @Nullable private transient Map<String, String> manifestHeaders;
+    @Nullable private transient HlsSampleAesConfig hlsSampleAesConfig;
 
     @SerializedName("playbackReport")
     private JsonObject playbackReport;

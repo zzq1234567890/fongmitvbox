@@ -37,6 +37,7 @@ import com.fongmi.android.tv.player.media.ConcatenatingUrl;
 import com.fongmi.android.tv.player.media.MediaItemFactory;
 import com.fongmi.android.tv.player.media.PlaySpec;
 import com.fongmi.android.tv.setting.OutputSetting;
+import com.fongmi.android.tv.setting.OutputSetting.Anime4kMode;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.SubtitleSetting;
 import com.fongmi.android.tv.utils.UrlUtil;
@@ -375,11 +376,6 @@ public class MpvPlayerEngine implements PlayerEngine, Player.Listener {
                 .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
                 .build());
         return new PrimaryResult(true, null);
-    }
-
-    @Override
-    public PrimaryResult setPrimarySubtitleSelection(TrackSelectionOverride selection) {
-        return player.applyPrimaryTextTrackSelectionOverride(selection);
     }
 
     @Override

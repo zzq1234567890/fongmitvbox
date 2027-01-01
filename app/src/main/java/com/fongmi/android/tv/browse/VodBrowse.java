@@ -312,7 +312,7 @@ class VodBrowse {
         String flagName = mediaId.substring(flagSeparator + 1, indexSeparator);
         Flag flag = vod.getFlags().stream().filter(item -> item.getFlag().equals(flagName)).findFirst().orElse(null);
         if (flag == null || flag.getEpisodes().isEmpty()) return null;
-        if (buildEpIndex(historyKey, flag, history, generation) == C.INDEX_UNSET) return null;
+        if (!buildEpIndex(historyKey, flag, history, generation)) return null;
         return epEntries.get(mediaId);
     }
 

@@ -35,10 +35,13 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.Predicate;
 
 public class Channel {
 
     public static final String EPG_DATE = "{date}";
+    public static final String M3U_KEY_PREFIX = "m3u:";
 
     @SerializedName("urls")
     private List<String> urls;
@@ -91,6 +94,9 @@ public class Channel {
     private volatile List<Epg> dataList;
     private transient boolean epgFromLive;
     private transient Auth.Context auth;
+    @Nullable private transient String m3uKey;
+    private transient boolean legacyFavorite;
+    @Nullable private transient Map<Integer, M3uLine> m3uLines;
 
     public Channel() {
     }
@@ -460,16 +466,18 @@ public class Channel {
         this.index = Math.max(index, 0);
     }
 
-    public void setIndex(String line) {
-        if (line == null) return;
+    public int findLine(String line) {
+        if (line == null) return -1;
         for (int i = 0; i < getUrls().size(); i++) {
             String url = getUrls().get(i);
-            if (url != null && (url.equals(line) || (url.contains("$") && line.equals(url.split("\\$")[0])))) {
-                setIndex(i);
-                break;
-            }
+            if (url != null && (url.equals(line) || (url.contains("$") && line.equals(url.split("\\$")[0])))) return i;
         }
         return -1;
+    }
+
+    public void setIndex(String line) {
+        int found = findLine(line);
+        if (found >= 0) setIndex(found);
     }
 
     private int safeIndex() {

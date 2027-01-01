@@ -646,11 +646,6 @@ public class ExoPlayerEngine implements PlayerEngine, AnalyticsListener {
     }
 
     @Override
-    public void setSubtitleOutputVisibility(boolean primaryVisible, boolean secondaryVisible) {
-        subtitles.setSubtitleOutputVisibility(primaryVisible, secondaryVisible);
-    }
-
-    @Override
     public SubtitleSelectionState getSubtitleSelectionState() {
         return subtitles.getSubtitleSelectionState();
     }

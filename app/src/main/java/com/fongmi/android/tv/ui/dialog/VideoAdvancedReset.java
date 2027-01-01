@@ -7,7 +7,6 @@ import androidx.media3.common.Player;
 import androidx.media3.decoder.ffmpeg.FfmpegMotionInterpolationController;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.mpvplayer.MpvPlayer;
-import androidx.media3.mpvplayer.MpvPlayer.VideoOutputOption;
 
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.setting.OutputSetting;
@@ -79,7 +78,6 @@ final class VideoAdvancedReset {
 
     private ListenableFuture<Void> resetMpvDirectOutput() {
         if (!OutputSetting.isMpvDirectVideoOutput()) return Futures.immediateVoidFuture();
-        if (mpv != null && mpv.canSetVideoOutputOption(VideoOutputOption.DIRECT_MEDIACODEC)) return player.setMpvVideoOutput(source, VideoOutputOption.DIRECT_MEDIACODEC, false);
         OutputSetting.putMpvDirectVideoOutput(false);
         return Futures.immediateVoidFuture();
     }

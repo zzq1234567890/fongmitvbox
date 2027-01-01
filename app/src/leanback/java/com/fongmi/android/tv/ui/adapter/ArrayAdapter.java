@@ -36,7 +36,7 @@ public class ArrayAdapter extends RecyclerView.Adapter<ArrayAdapter.ViewHolder> 
         nextFocusUp = R.id.episode;
     }
 
-    public void addAll(List<Item> items) {
+    public void addAll(List<String> items) {
         mItems.clear();
         mItems.addAll(items);
         notifyDataSetChanged();
