@@ -42,7 +42,8 @@ public final class BackupConfirmationDialog {
 
     private static void bind(AlertDialog dialog, boolean destructive, Runnable onAccept) {
         DialogButtonFocus.bind(dialog);
-        if (destructive && Util.isLeanback()) DialogActions.markDestructive((MaterialButton) ServiceDialogActions.find(dialog, android.R.id.button1));
+        View positiveButton = ServiceDialogActions.find(dialog, android.R.id.button1);
+        if (destructive && Util.isLeanback() && positiveButton instanceof MaterialButton button) DialogActions.markDestructive(button);
         ServiceDialogActions.bind(dialog, view -> {
             onAccept.run();
             dialog.dismiss();

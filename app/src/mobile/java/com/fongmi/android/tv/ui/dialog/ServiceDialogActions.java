@@ -23,4 +23,14 @@ final class ServiceDialogActions {
     static TextView find(AlertDialog dialog, int id) {
         return dialog.findViewById(id);
     }
+    static MaterialAlertDialogBuilder attach(MaterialAlertDialogBuilder builder, View content, String neutral, String negative, String positive) {
+        if (neutral != null && !neutral.isEmpty()) builder.setNeutralButton(neutral, null);
+        if (negative != null && !negative.isEmpty()) builder.setNegativeButton(negative, null);
+        if (positive != null && !positive.isEmpty()) builder.setPositiveButton(positive, null);
+        return builder.setView(content);
+    }
+
+    static MaterialAlertDialogBuilder attachConfirmation(MaterialAlertDialogBuilder builder, @StringRes int positive) {
+        return builder.setPositiveButton(positive, null).setNegativeButton(R.string.dialog_negative, null);
+    }
 }

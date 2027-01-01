@@ -990,6 +990,11 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     protected void updatePlaybackTimerControl() {
     }
 
+    @Nullable
+    public Timer getPlaybackTimer() {
+        return null;
+    }
+
     private void syncSeekPlayer() {
         getSeekView().setPlayer(!isWebPlaybackActive() && isPlaybackCurrent() ? mController : null);
     }

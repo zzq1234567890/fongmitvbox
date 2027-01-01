@@ -33,4 +33,7 @@ public final class DialogRecyclerView extends CustomRecyclerView {
         rowBounds.set(0, 0, child.getWidth(), child.getHeight());
         requestChildRectangleOnScreen(child, rowBounds, immediate);
     }
+
+    public void setMaxHeight(int height) {
+    }
 }

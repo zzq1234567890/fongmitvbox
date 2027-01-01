@@ -121,6 +121,20 @@ public interface VodPlaybackHost {
 
     void onEpisodeEndTimerChanged(boolean armed);
 
+    default boolean isEpisodeEndTimerArmed() {
+        return false;
+    }
+
+    default boolean canArmEpisodeEndTimer() {
+        return false;
+    }
+
+    default void armEpisodeEndTimer() {
+    }
+
+    default void cancelEpisodeEndTimer() {
+    }
+
     void finishAtEpisodeEnd();
 
     default void setPlaybackEnding(long endingMs) {

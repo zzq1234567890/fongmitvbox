@@ -49,14 +49,11 @@ final class VideoAdvancedReset {
     }
 
     private ListenableFuture<Void> resetSdrOutput() {
-        if (source instanceof ExoPlayer exo && exo.isSdrVideoOutputEnabled()) return exo.setSdrVideoOutputEnabled(false);
-        if (mpv != null && mpv.isSdrVideoOutputEnabled()) return mpv.setSdrVideoOutputEnabled(false);
         return Futures.immediateVoidFuture();
     }
 
     private ListenableFuture<Void> resetMotion() {
         FfmpegMotionInterpolationController exo = player.getExoMotionController();
-        if (mpv != null && mpv.getMotionInterpolationFps() != 0) return saveMotionReset(mpv.setMotionInterpolationFps(0));
         if (exo != null && exo.getTargetFps() != 0) return saveMotionReset(exo.setTargetFps(0));
         OutputSetting.putMotion(0);
         return Futures.immediateVoidFuture();
@@ -84,8 +81,8 @@ final class VideoAdvancedReset {
 
     private ListenableFuture<Void> resetMpvGpuOutput() {
         if (!OutputSetting.isMpvGpuNext() && !OutputSetting.isMpvVulkan()) return Futures.immediateVoidFuture();
-        boolean applyToPlayer = mpv != null && mpv.canSetVideoOutput();
-        ListenableFuture<Void> change = applyToPlayer ? mpv.setVideoOutput(false, false) : Futures.immediateVoidFuture();
+        boolean applyToPlayer = false;
+        ListenableFuture<Void> change = Futures.immediateVoidFuture();
         return Futures.transform(change, unused -> {
             OutputSetting.putMpvGpuNext(false);
             if (!(source instanceof ExoPlayer)) OutputSetting.putMpvVulkan(false);
@@ -95,7 +92,7 @@ final class VideoAdvancedReset {
     }
 
     private ListenableFuture<Void> resetExoVulkan() {
-        if (source instanceof ExoPlayer && OutputSetting.isMpvVulkan()) player.setVulkanEnabled(source, false);
+        if (source instanceof ExoPlayer && OutputSetting.isMpvVulkan()) OutputSetting.putMpvVulkan(false);
         return Futures.immediateVoidFuture();
     }
 
@@ -106,7 +103,6 @@ final class VideoAdvancedReset {
     }
 
     private ListenableFuture<Void> resetDeinterlacing() {
-        if (mpv != null && mpv.supportsDeinterlacing() && mpv.isDeinterlacingEnabled()) return mpv.setDeinterlacingEnabled(false);
         if (source instanceof ExoPlayer && player.isExoDeinterlacingEnabled()) player.setExoDeinterlacing(source, false);
         return Futures.immediateVoidFuture();
     }

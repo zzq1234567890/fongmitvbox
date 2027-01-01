@@ -78,6 +78,30 @@ public abstract class BaseBottomSheetDialog extends BottomSheetDialogFragment {
         return false;
     }
 
+    protected boolean allowsSheetDragging() {
+        return false;
+    }
+
+    protected int getWidth(View host) {
+        return BaseSideSheetDialog.getDefaultWidth(host);
+    }
+
+    protected int getSideSheetWidth(View host) {
+        return getWidth(host);
+    }
+
+    protected void updateSheetSize() {
+        if (hostLayout != null) hostLayout.update();
+    }
+
+    protected void updateWidth() {
+        updateSheetSize();
+    }
+
+    protected SideSheetDialog createSideSheet(int theme) {
+        return new SideSheetDialog(requireContext(), theme);
+    }
+
     final void refreshSheetAppearance() {
         appearance.schedule();
     }

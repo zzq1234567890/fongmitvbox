@@ -139,7 +139,7 @@ public class ConfigDialog extends BaseAlertDialog {
         binding.phone.setOnClickListener(view -> LocalConnectDialog.show(requireActivity(), "settings"));
         binding.choose.setOnClickListener(this::onChoose);
         binding.button1.setOnClickListener(this::onPositive);
-        binding.button2.setOnClickListener(this::onNegative);
+        binding.negative.setOnClickListener(this::onNegative);
         binding.text.addTextChangedListener(new CustomTextListener() {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {

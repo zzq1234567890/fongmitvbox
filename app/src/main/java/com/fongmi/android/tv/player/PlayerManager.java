@@ -2268,6 +2268,20 @@ public class PlayerManager implements ParseCallback {
         else player.setRepeatMode(repeatMode);
     }
 
+    public void setExoDeinterlacing(@Nullable Player source, boolean enabled) {
+    }
+
+    public boolean canSetExoDeinterlacing(@Nullable Player source) {
+        return false;
+    }
+
+    public boolean isExoDeinterlacingEnabled() {
+        return false;
+    }
+
+    public void setVulkanEnabled(@Nullable Player source, boolean enabled) {
+    }
+
     public void setEpisodeRepeatSuppressed(boolean suppressed) {
         if (suppressed && suppressedRepeatMode == null) {
             suppressedRepeatMode = player.getRepeatMode();

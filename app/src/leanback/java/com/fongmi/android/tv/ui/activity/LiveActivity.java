@@ -60,7 +60,6 @@ import com.fongmi.android.tv.setting.LiveSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.ui.adapter.ChannelAdapter;
 import com.fongmi.android.tv.ui.custom.TranslateLanguageMenu;
-import com.fongmi.android.tv.ui.adapter.EpgDataAdapter;
 import com.fongmi.android.tv.ui.adapter.GroupAdapter;
 import com.fongmi.android.tv.ui.custom.LiveInput;
 import com.fongmi.android.tv.ui.custom.CustomLiveListView;
@@ -976,22 +975,9 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     private void onEpgLoaded(Epg epg) {
         if (epg == null || mChannel == null || !mChannel.getTvgId().equals(epg.getKey())) return;
         EpgData current = epg.getCurrent();
-        // Guide panel closed: skip DiffUtil + text measuring
-        // on the main thread (openEpg re-runs setEpg itself).
-        // EPG landing ~4-6s after import used to do this work
-        // mid-startup even though nobody could see it.
-        if (mBinding.epgData.getVisibility() == View.VISIBLE) setEpg(epg, mLive.getGuideSelection(current));
         mLive.onEpgChanged(current);
     }
 
-    private void setEpg(Epg epg, EpgData selected) {
-        if (epg == null || mChannel == null) return;
-        ZoneId zoneId = getZoneId();
-        LocalDate today = LocalDate.now(zoneId);
-        long catchupStart = mChannel.getCatchupStart(today, zoneId);
-        mEpgDataAdapter.setEpg(epg, today, catchupStart, selected);
-        if (!epg.getList().isEmpty()) setWidth(mBinding.epgData, EpgLayout.getWidth(mBinding.epgData, epg, today, catchupStart));
-    }
 
     private void onXmlParsed(boolean success) {
         if (mChannel != null && success) mViewModel.getEpg(mChannel);
@@ -1108,7 +1094,6 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
         if (channel == null) return;
         if (mChannel != channel) {
             mViewModel.cancelEpg();
-            mEpgDataAdapter.clear();
         }
         mChannel = channel;
         App.post(mR0, 100);

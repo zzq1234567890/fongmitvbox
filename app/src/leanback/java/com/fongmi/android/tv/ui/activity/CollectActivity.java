@@ -3,11 +3,15 @@ package com.fongmi.android.tv.ui.activity;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.viewbinding.ViewBinding;
+import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
@@ -43,6 +47,8 @@ public class CollectActivity extends BaseActivity {
     private ActivityCollectBinding mBinding;
     private CollectAdapter mAdapter;
     private SearchViewModel mViewModel;
+    private List<Site> mSites = List.of();
+    private View mOldView;
     private PagerTabs mTabs;
     private String mPendingSite;
     private Bundle mPendingFocus;
@@ -153,7 +159,7 @@ public class CollectActivity extends BaseActivity {
     }
 
     private void setPager() {
-        mBinding.pager.setAdapter(new PageAdapter(getSupportFragmentManager()));
+        mBinding.pager.setAdapter(new PageAdapter(this));
     }
 
     private void search() {
@@ -244,6 +250,24 @@ public class CollectActivity extends BaseActivity {
     protected void onDestroy() {
         mTabs.release();
         super.onDestroy();
+    }
+
+    private class PageAdapter extends FragmentStateAdapter {
+
+        PageAdapter(@NonNull FragmentActivity activity) {
+            super(activity);
+        }
+
+        @NonNull
+        @Override
+        public Fragment createFragment(int position) {
+            return CollectFragment.newInstance(getKeyword(), mAdapter.get(position).getSite().getKey());
+        }
+
+        @Override
+        public int getItemCount() {
+            return mAdapter.getItemCount();
+        }
     }
 
     public static class SearchViewModel extends CollectViewModel {

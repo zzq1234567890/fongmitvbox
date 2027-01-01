@@ -39,7 +39,7 @@ public final class EpisodeListDialog extends BaseSideSheetDialog implements Epis
 
     @Override
     protected int getWidth(View host) {
-        return ListSheetWidth.get(host, binding.getRoot(), index -> adapter.getLabel(adapter.getItems().get(index)));
+        return ListSheetWidth.get(host, binding.recycler, index -> adapter.getLabel(adapter.getItems().get(index)));
     }
 
     @Override

@@ -28,6 +28,18 @@ final class MpvDeinterlaceSettingPanel {
         this.player = player;
     }
 
+    private boolean supportsDeinterlacing() {
+        return false;
+    }
+
+    private ListenableFuture<Void> setDeinterlacingEnabled(boolean enabled) {
+        return Futures.immediateVoidFuture();
+    }
+
+    private boolean isDeinterlacingEnabled() {
+        return false;
+    }
+
     void bind() {
         binding.getRoot().setVisibility(View.VISIBLE);
         binding.deinterlaceToggle.setOnClickListener(this::onClick);
@@ -41,8 +53,8 @@ final class MpvDeinterlaceSettingPanel {
     }
 
     private void onClick(View view) {
-        if (!resetting && pending == null && player.supportsDeinterlacing()) {
-            ListenableFuture<Void> change = player.setDeinterlacingEnabled(binding.deinterlaceToggle.isChecked());
+        if (!resetting && pending == null && supportsDeinterlacing()) {
+            ListenableFuture<Void> change = setDeinterlacingEnabled(binding.deinterlaceToggle.isChecked());
             pending = change;
             Futures.addCallback(change, Task.callback(result -> onFinished(change, null), error -> onFinished(change, error)), ContextCompat.getMainExecutor(view.getContext()));
         }
@@ -50,8 +62,8 @@ final class MpvDeinterlaceSettingPanel {
     }
 
     void update() {
-        boolean available = player.supportsDeinterlacing();
-        binding.deinterlaceToggle.setChecked(player.isDeinterlacingEnabled());
+        boolean available = supportsDeinterlacing();
+        binding.deinterlaceToggle.setChecked(isDeinterlacingEnabled());
         binding.deinterlaceToggle.setEnabled(available || pending != null && Util.isLeanback());
         DialogActions.setActionFocusable(binding.deinterlaceToggle, available || pending != null);
         binding.deinterlaceToggle.setClickable(available && pending == null && !resetting);

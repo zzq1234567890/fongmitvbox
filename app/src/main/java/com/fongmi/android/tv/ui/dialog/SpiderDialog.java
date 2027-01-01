@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -139,7 +140,7 @@ public final class SpiderDialog implements LifecycleEventObserver {
         else decor.post(this::focusInput);
     }
 
-    private void bindContent(MaterialAlertDialogBuilder builder, JSONObject options) throws JSONException {
+    private View bindContent(MaterialAlertDialogBuilder builder, JSONObject options) throws JSONException {
         LinearLayout content = createContent(builder.getContext());
         bindMessage(content, flag(options, "copyable", false));
         setMessage(options.optString("message"));

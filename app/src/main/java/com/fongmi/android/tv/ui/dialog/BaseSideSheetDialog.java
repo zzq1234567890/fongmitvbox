@@ -24,13 +24,22 @@ import com.google.android.material.sidesheet.SideSheetDialog;
 
 public abstract class BaseSideSheetDialog extends AppCompatDialogFragment {
 
+    static final int MAX_WIDTH_DP = 420;
+
+    private float widthRatio;
+
     private final PlaybackSheetAppearance appearance = new PlaybackSheetAppearance(this, this::updatesSheetPresentation, this::usesSideSheet);
     private final DialogHostLayout hostLayout = new DialogHostLayout(this::applySheetWidth);
 
     protected abstract ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container);
 
     protected int getWidth(View host) {
-        return getDefaultWidth(host);
+        return widthRatio > 0 ? (int) (host.getWidth() * widthRatio) : getDefaultWidth(host);
+    }
+
+    protected void setWidth(float ratio) {
+        widthRatio = ratio;
+        updateSheetSize();
     }
 
     protected int getSideSheetWidth(View host) {
@@ -55,6 +64,14 @@ public abstract class BaseSideSheetDialog extends AppCompatDialogFragment {
 
     protected void updateSheetSize() {
         hostLayout.update();
+    }
+
+    protected void updateWidth() {
+        updateSheetSize();
+    }
+
+    protected SideSheetDialog createSideSheet(int theme) {
+        return new SideSheetDialog(requireContext(), theme);
     }
 
     final void refreshSheetAppearance() {

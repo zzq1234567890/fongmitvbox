@@ -21,6 +21,8 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.ViewHold
 
     private final OnClickListener mListener;
     private final List<Episode> mItems;
+    private final EpisodeLabels labels = new EpisodeLabels();
+    private final boolean fullWidth;
     private final int defaultMaxWidth;
     private int maxWidth;
     private int nextFocusDown;
@@ -47,7 +49,16 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.ViewHold
             mItems.clear();
             mItems.addAll(items);
         }
+        labels.update(mItems);
         notifyDataSetChanged();
+    }
+
+    public String getLabel(Episode item) {
+        return labels.get(item);
+    }
+
+    public void bindPlaybackTitle(TextView title, TextView subtitle, androidx.media3.common.MediaMetadata metadata, boolean push) {
+        labels.bindPlaybackTitle(title, subtitle, metadata, mItems, push);
     }
 
     public List<Episode> getItems() {
@@ -148,19 +159,19 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.ViewHold
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Episode item = mItems.get(position);
-        applyLayout(holder.binding.text);
-        applyFocus(holder.binding.text, position);
-        holder.binding.text.setSelected(item.isSelected());
-        holder.binding.text.setText(item.getDesc().concat(item.getName()));
-        holder.binding.getRoot().setOnClickListener(v -> mListener.onItemClick(item));
+        applyLayout(holder.text);
+        applyFocus(holder.text, position);
+        holder.text.setSelected(item.isSelected());
+        holder.text.setText(item.getDesc().concat(item.getName()));
+        holder.itemView.setOnClickListener(v -> mListener.onItemClick(item));
     }
 
     @Override
     public void onViewAttachedToWindow(@NonNull ViewHolder holder) {
         super.onViewAttachedToWindow(holder);
-        applyLayout(holder.binding.text);
+        applyLayout(holder.text);
         int position = holder.getBindingAdapterPosition();
-        if (position != RecyclerView.NO_POSITION) applyFocus(holder.binding.text, position);
+        if (position != RecyclerView.NO_POSITION) applyFocus(holder.text, position);
     }
 
     public interface OnClickListener {

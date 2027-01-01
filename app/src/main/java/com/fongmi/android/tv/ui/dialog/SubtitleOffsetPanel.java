@@ -15,6 +15,7 @@ import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.SliderUtil;
 import com.fongmi.android.tv.utils.SubtitleOffsetUtil;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.Locale;
 import java.util.Objects;
@@ -106,7 +107,7 @@ final class SubtitleOffsetPanel {
         resetDialog = new MaterialAlertDialogBuilder(binding.getRoot().getContext()).setTitle(R.string.subtitle_offset_reset).setItems(choices, (dialog, which) -> {
             if (supportsTrackOffsets() && source == player.getPlayer() && Objects.equals(media, player.getCurrentMediaItem()) && selection.equals(player.getSubtitleSelectionState())) resetTrackOffsets(which != 1, which != 0);
             else bind();
-        });
+        }).create();
     }
 
     void resetAll() {

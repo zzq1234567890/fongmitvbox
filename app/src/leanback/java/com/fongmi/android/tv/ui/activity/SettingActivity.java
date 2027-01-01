@@ -28,6 +28,7 @@ import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.ThemePalette;
 import com.fongmi.android.tv.setting.TvAccent;
 import com.fongmi.android.tv.ui.base.BaseActivity;
+import com.fongmi.android.tv.ui.dialog.RestoreDialog;
 import com.fongmi.android.tv.ui.dialog.ConfigDialog;
 import com.fongmi.android.tv.ui.dialog.DohDialog;
 import com.fongmi.android.tv.ui.dialog.HistoryDialog;
@@ -87,6 +88,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Sit
         setOtherText();
         setCacheText();
     }
+
 
     private void setOtherText() {
         mBinding.dohText.setText(getDohList()[getDohIndex()]);
@@ -283,6 +285,12 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Sit
         if (accent == TvAccent.get()) return;
         TvAccent.save(accent);
         recreate();
+    }
+
+    private void onRestore(View view) {
+        PermissionUtil.requestFile(this, allGranted -> {
+            if (allGranted) RestoreDialog.show(getSupportFragmentManager());
+        });
     }
 
     private void onCache(View view) {

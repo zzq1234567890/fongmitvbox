@@ -43,9 +43,9 @@ public class MpvConfDialog extends BaseAlertDialog {
 
     @Override
     protected void initEvent() {
-        binding.button3.setOnClickListener(view -> LocalConnectDialog.show(requireActivity(), "settings"));
+        binding.phone.setOnClickListener(view -> LocalConnectDialog.show(requireActivity(), "settings"));
         binding.button1.setOnClickListener(this::onPositive);
-        binding.button2.setOnClickListener(this::onNegative);
+        binding.negative.setOnClickListener(this::onNegative);
         binding.text.setOnEditorActionListener((textView, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) binding.button1.performClick();
             return true;

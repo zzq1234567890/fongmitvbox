@@ -20,6 +20,7 @@ import com.fongmi.android.tv.ui.activity.PlaybackActivity;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Util;
 import com.google.android.material.color.MaterialColors;
+import com.google.android.material.sidesheet.SideSheetDialog;
 
 import java.util.function.Supplier;
 
@@ -72,6 +73,10 @@ final class PlaybackDialog {
 
     static boolean usesSideSheet(FragmentActivity activity) {
         return Util.isLeanback() || ResUtil.isLand(activity);
+    }
+
+    static void dismissInvalidSideSheet(DialogFragment dialog) {
+        if (dialog.getDialog() instanceof SideSheetDialog && !dialog.isAdded()) dialog.dismissAllowingStateLoss();
     }
 
     static void showSetting(FragmentActivity activity, String tag,

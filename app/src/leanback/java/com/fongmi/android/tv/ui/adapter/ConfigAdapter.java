@@ -69,6 +69,10 @@ public class ConfigAdapter extends RecyclerView.Adapter<ConfigAdapter.ViewHolder
         return getItemCount();
     }
 
+    public String getLabel(int position) {
+        return mItems.get(position).getDesc();
+    }
+
     @Override
     public int getItemCount() {
         return mItems.size();

@@ -61,6 +61,7 @@ public class LiveParser {
     private static final Pattern URL_TVG = Pattern.compile(".*url-tvg=\"(.?|.+?)\".*");
     private static final Pattern GROUP = Pattern.compile(".*group-title=\"(.?|.+?)\".*");
     private static final Pattern NAME = Pattern.compile(".*,(.+?)$");
+    private static final Pattern LINE = Pattern.compile("\\r?\\n");
 
     private static String extract(String line, Pattern pattern) {
         if (line == null) return "";
@@ -524,8 +525,8 @@ public class LiveParser {
             } else if (source.contains("://")) {
                 if (live.getGroups().isEmpty()) live.getGroups().add(Group.create());
                 Group group = live.getGroups().get(live.getGroups().size() - 1);
-                Channel channel = group.find(Channel.create(split[0]));
-                for (String url : split[1].split("#")) {
+                Channel channel = group.find(Channel.create(name));
+                for (String url : source.split("#")) {
                     String[] parts = url.split("\\|", 2);
                     if (parts.length > 1) setting.headers(parts[1]);
                     setting.copy(channel, parts[0].trim());
@@ -639,6 +640,8 @@ public class LiveParser {
             Drm drm = getDrm();
             if (drm != null) channel.setDrm(drm);
             copyOptions(channel);
+            channel.addUrl(url, format, drm);
+            return this;
         }
 
         private Map<String, String> mergeTxtHeaders() {
@@ -671,15 +674,15 @@ public class LiveParser {
             if (origin != null) channel.setOrigin(origin);
             if (referer != null) channel.setReferer(referer);
             if (!header.isEmpty()) channel.setHeader(header);
-            // Unknown schemes (com.apple.fps in df1.m3u) resolve
-            // to C.UUID_NIL in Drm.getUUID(); building a DRM
-            // config around a nil UUID is a known crash shape.
-            // Play the line without DRM instead.
-            Drm drm = null;
-            if (key != null && type != null && isKnownDrmType(type)) drm = Drm.create(key, type, drmHeader, forceKey);
-            if (drm != null) channel.setDrm(drm);
-            channel.addUrl(url, format, drm);
-            return this;
+        }
+
+        private Drm getDrm() {
+            if (key == null || type == null || !isKnownDrmType(type)) return null;
+            try {
+                return Drm.create(key, type, drmHeader, forceKey);
+            } catch (RuntimeException e) {
+                return null;
+            }
         }
 
         private static boolean isKnownDrmType(String type) {
@@ -712,6 +715,110 @@ public class LiveParser {
             if (sampleAesKey == null || sampleAesIv == null) return Map.of();
             if (!SAMPLE_AES_VALUE.matcher(sampleAesKey).matches() || !SAMPLE_AES_VALUE.matcher(sampleAesIv).matches()) return Map.of();
             return Map.of(Channel.SAMPLE_AES_KEY, sampleAesKey, Channel.SAMPLE_AES_IV, sampleAesIv);
+        }
+
+        private void parse(String line) {
+            try {
+                parse = Integer.parseInt(line.split("parse=", 2)[1].trim());
+            } catch (Exception e) {
+                parse = null;
+            }
+        }
+
+        private void click(String line) {
+            try {
+                click = line.split("click=", 2)[1].trim();
+            } catch (Exception e) {
+                click = null;
+            }
+        }
+
+        private void header(String line) {
+            try {
+                if (line.contains("#EXTHTTP:")) readJsonHeaders(line.split("#EXTHTTP:", 2)[1].trim());
+                if (line.contains("header=")) readJsonHeaders(line.split("header=", 2)[1].trim());
+            } catch (Exception e) {
+                Log.w(TAG, "Invalid playlist request headers");
+            }
+        }
+
+        private void format(String line) {
+            try {
+                if (line.startsWith("format=")) format = line.split("format=", 2)[1].trim();
+                if (line.contains("manifest_type=")) format = line.split("manifest_type=", 2)[1].trim();
+                format = getMimeType(format);
+            } catch (Exception e) {
+                format = null;
+            }
+        }
+
+        private void origin(String line) {
+            try {
+                origin = line.split("(?i)origin=", 2)[1].trim();
+            } catch (Exception e) {
+                origin = null;
+            }
+        }
+
+        private void referer(String line) {
+            try {
+                referer = line.split("(?i)referer=", 2)[1].trim().replace("\"", "");
+            } catch (Exception e) {
+                referer = null;
+            }
+        }
+
+        private void referrer(String line) {
+            try {
+                referer = line.split("(?i)referrer=", 2)[1].trim().replace("\"", "");
+            } catch (Exception e) {
+                referer = null;
+            }
+        }
+
+        private void cookie(String line) {
+            try {
+                header.put(HttpHeaders.COOKIE, line.split("(?i)cookie=", 2)[1].trim().replace("\"", ""));
+            } catch (Exception e) {
+                Log.w(TAG, "Invalid playlist cookie");
+            }
+        }
+
+        private void key(String line) {
+            try {
+                String value = line.contains("license_key=") ? line.split("license_key=", 2)[1].trim() : line;
+                readLicense(value);
+            } catch (Exception e) {
+                clearLicense();
+            }
+        }
+
+        private void type(String line) {
+            try {
+                type = line.contains("license_type=") ? line.split("license_type=", 2)[1].trim() : line;
+            } catch (Exception e) {
+                type = null;
+            }
+        }
+
+        private void drmLegacy(String line) {
+            try {
+                line = line.split("drm_legacy=", 2)[1].trim();
+                String[] split = line.split("\\|", 2);
+                type(split[0].trim());
+                if (split.length > 1) readLicense(split[1].trim());
+            } catch (Exception e) {
+                type = null;
+                clearLicense();
+            }
+        }
+
+        private void forceKey(String line) {
+            try {
+                forceKey = Boolean.parseBoolean(line.split("forceKey=", 2)[1].trim());
+            } catch (Exception e) {
+                Log.w(TAG, "Invalid playlist forceKey option");
+            }
         }
 
         private void readParse(String value) {
@@ -805,6 +912,10 @@ public class LiveParser {
             } catch (RuntimeException e) {
                 Log.w(TAG, "Invalid playlist request headers");
             }
+        }
+
+        private void headers(String value) {
+            readUrlHeaders(header, value);
         }
 
         private void readUrlHeaders(Map<String, String> headers, String value) {

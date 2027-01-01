@@ -28,7 +28,7 @@ public final class SpeedSettingDialog {
         if (!manager.isStateSaved() && manager.getFragments().stream().noneMatch(Sheet.class::isInstance)) createSheet(activity).showNow(manager, TAG);
     }
 
-    private static Sheet createSheet(FragmentActivity activity) {
+    private static androidx.fragment.app.DialogFragment createSheet(FragmentActivity activity) {
         return PlaybackDialog.usesSideSheet(activity) ? new SideSheet() : new BottomSheet();
     }
 

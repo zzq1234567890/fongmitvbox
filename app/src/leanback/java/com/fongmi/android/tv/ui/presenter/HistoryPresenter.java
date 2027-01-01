@@ -33,13 +33,6 @@ public class HistoryPresenter extends Presenter {
         boolean onLongClick();
     }
 
-    private void setLayoutSize() {
-        // Same design-width sizing as the recommendation grid so the
-        // history row fills the full width too.
-        int[] size = Product.getSpec(Style.rect());
-        width = size[0];
-        height = size[1];
-    }
 
     public boolean isDelete() {
         return delete;

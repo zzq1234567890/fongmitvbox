@@ -24,6 +24,8 @@ import com.fongmi.android.tv.databinding.FragmentTypeBinding;
 import com.fongmi.android.tv.model.SiteViewModel;
 import com.fongmi.android.tv.setting.CustomSetting;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
+import com.fongmi.android.tv.ui.activity.CollectActivity;
+import com.fongmi.android.tv.ui.activity.CollectActivity.SearchViewModel;
 import com.fongmi.android.tv.ui.activity.VodActivity;
 import com.fongmi.android.tv.ui.activity.WebActivity;
 import com.fongmi.android.tv.ui.base.BaseFragment;
@@ -113,6 +115,12 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
         addSearchResults();
         if (isAllSites()) search.getPages().observe(getViewLifecycleOwner(), pages -> addSearchResults());
         else mViewModel.getResult().observe(getViewLifecycleOwner(), this::onSiteResult);
+    }
+
+    private void onSiteResult(Result result) {
+        if (result == null) return;
+        if (mScroller != null) mScroller.endLoading(result);
+        addVideo(result.getList());
     }
 
     private boolean checkLastSize(List<Vod> items) {

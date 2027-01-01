@@ -201,7 +201,7 @@ public class LiveConfig extends BaseConfig {
         Set<String> key = Keep.getLive().stream().map(Keep::getKey).collect(Collectors.toSet());
         items.stream().filter(group -> !group.isKeep())
                 .flatMap(group -> group.getChannel().stream())
-                .filter(channel -> channel.isFavorite(keys::contains))
+                .filter(channel -> channel.isFavorite(key::contains))
                 .forEach(channel -> items.get(0).add(channel));
     }
 

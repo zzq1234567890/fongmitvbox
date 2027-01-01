@@ -129,6 +129,40 @@ import java.util.function.Consumer;
 
 public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, VodInput.Listener, ParseDialog.Listener, ArrayAdapter.OnClickListener, FlagAdapter.OnClickListener, EpisodeListDialog.Listener, QualityAdapter.OnClickListener, QuickAdapter.OnClickListener, Clock.Callback {
 
+    @Override
+    public void finishAtEpisodeEnd() {
+        finishPlaybackOnTimer();
+    }
+
+    @Override
+    public boolean isEpisodeEndTimerArmed() {
+        return mVod != null && mVod.isEpisodeEndTimerArmed();
+    }
+
+    public boolean canArmEpisodeEndTimer() {
+        if (mVod == null || !isBindingOwner() || ExternalPlayback.returnsResult(getIntent())) return false;
+        if (isWebPlaybackActive()) return canStopAfterWebVideo();
+        return isNativePlaybackCurrent() && player().isVod() && !isIdle() && !isEnded();
+    }
+
+    public void armEpisodeEndTimer() {
+        if (canArmEpisodeEndTimer()) mVod.armEpisodeEndTimer();
+    }
+
+    public void cancelEpisodeEndTimer() {
+        if (mVod != null) mVod.cancelEpisodeEndTimer();
+    }
+
+    @Override
+    public void onEpisodeEndTimerChanged(boolean armed) {
+        if (isBindingOwner()) {
+            player().setEpisodeRepeatSuppressed(armed);
+            setWebEpisodeRepeatSuppressed(armed);
+        }
+        updatePlaybackTimerControl();
+        com.fongmi.android.tv.ui.dialog.TimerDialog.refresh(this);
+    }
+
     private static final int EPISODE_GRID_COLUMNS = 2;
     private static final int EPISODE_GRID_MAX_ROWS = 4;
     private static final int EPISODE_LIST_CACHE_LIMIT = 16;
@@ -1258,6 +1292,12 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
             int position = view.getChildAdapterPosition(child);
             if (position != RecyclerView.NO_POSITION) mEpisodeAdapter.applyFocus(child, position);
         }
+    }
+
+    @Override
+    public void onEpisodeNames() {
+        com.fongmi.android.tv.setting.Setting.putCompactEpisodeNames(!com.fongmi.android.tv.setting.Setting.isCompactEpisodeNames());
+        if (mEpisodeAdapter != null) mEpisodeAdapter.notifyDataSetChanged();
     }
 
     @Override

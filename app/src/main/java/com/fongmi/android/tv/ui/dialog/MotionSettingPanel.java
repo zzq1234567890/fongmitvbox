@@ -118,6 +118,10 @@ final class MotionSettingPanel {
         updateExoMotion();
     }
 
+    private boolean isMpvDirectOutput() {
+        return false;
+    }
+
     private void updateDirectOutputMotion() {
         checkOption(0);
         boolean canChange = !resetting && !isUpdatePending();
@@ -175,7 +179,7 @@ final class MotionSettingPanel {
         return support == FormatSupport.SUPPORTED || (fps == 0 && exo.getTargetFps() > 0 && exo.isSupported());
     }
 
-    private boolean isUpdatePending() {
+    boolean isUpdatePending() {
         return pendingFps != null || (exo != null && exo.isUpdatePending());
     }
 

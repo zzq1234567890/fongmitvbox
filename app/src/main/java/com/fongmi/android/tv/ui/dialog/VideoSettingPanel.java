@@ -131,6 +131,18 @@ final class VideoSettingPanel implements Player.Listener {
         }
     }
 
+    private void updateAnime4k() {
+    }
+
+    private void updateVideoOutput() {
+    }
+
+    private void bindVideoOutput() {
+    }
+
+    private void bindAnime4k() {
+    }
+
     private void bindAdvanced() {
         bindTunneling();
         if (deinterlacePanel != null) deinterlacePanel.bind();
@@ -157,15 +169,12 @@ final class VideoSettingPanel implements Player.Listener {
     }
 
     private boolean canChangeSdrOutput() {
-        if (player.isReleased() || eventSource != player.getVideoSettingEventSource()) return false;
-        if (eventSource instanceof ExoPlayer exo) return exo.supportsSdrVideoOutput();
-        return eventSource instanceof MpvPlayer mpv && mpv.supportsSdrVideoOutput();
+        // Degraded: public ExoPlayer/MpvPlayer have no SDR output switch.
+        return false;
     }
 
     private boolean isSdrOutputEnabled() {
-        if (player.isReleased() || eventSource != player.getVideoSettingEventSource()) return false;
-        if (eventSource instanceof ExoPlayer exo) return exo.isSdrVideoOutputEnabled();
-        return eventSource instanceof MpvPlayer mpv && mpv.isSdrVideoOutputEnabled();
+        return false;
     }
 
     private void updateSdrOutput() {
@@ -193,9 +202,7 @@ final class VideoSettingPanel implements Player.Listener {
     }
 
     private ListenableFuture<Void> requestSdrOutput(boolean enabled) {
-        if (eventSource instanceof ExoPlayer exo) return exo.setSdrVideoOutputEnabled(enabled);
-        if (eventSource instanceof MpvPlayer mpv) return mpv.setSdrVideoOutputEnabled(enabled);
-        return Futures.immediateCancelledFuture();
+        return Futures.immediateVoidFuture();
     }
 
     private void onSdrOutputFinished(@Nullable Throwable error) {

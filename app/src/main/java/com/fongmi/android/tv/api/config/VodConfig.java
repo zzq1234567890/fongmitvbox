@@ -285,6 +285,10 @@ public class VodConfig extends BaseConfig {
         config.setService(Service.objectFrom(object.get("service")));
     }
 
+    private static JsonArray loadArray(JsonObject object, String key) {
+        return object != null && object.has(key) && object.get(key).isJsonArray() ? object.getAsJsonArray(key) : new JsonArray();
+    }
+
     private void initList(JsonObject object) {
         setHeaders(Header.arrayFrom(loadArray(object, "headers")));
         setProxy(Proxy.arrayFrom(loadArray(object, "proxy")));

@@ -86,7 +86,7 @@ public final class ExoCommand {
                 manager.setRepeatOne(repeat);
             }
             case "chapter" -> {
-                return executeChapter(player, parsed);
+                return executeChapter(manager, player, parsed);
             }
             case "aid", "audio" -> {
                 return executeAudioTrack(player, parsed);
