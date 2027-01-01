@@ -35,6 +35,7 @@ startup = "androidx.startup:startup-runtime:1.2.0"
 swiperefreshlayout = "androidx.swiperefreshlayout:swiperefreshlayout:1.2.0"
 viewpager2 = "androidx.viewpager2:viewpager2:1.1.0"
 webkit = "androidx.webkit:webkit:1.18.0"
+window-java = "androidx.window:window-java:1.5.1"
 
 android-gif-drawable = "pl.droidsonroids.gif:android-gif-drawable:1.2.32"
 androidautosize = "com.github.JessYanCoding:AndroidAutoSize:1.2.1"
