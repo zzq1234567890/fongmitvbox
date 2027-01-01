@@ -60,11 +60,6 @@ public final class SpeedSettingDialog {
         }
 
         @Override
-        protected boolean limitsHeightToHalf() {
-            return true;
-        }
-
-        @Override
         protected int getSideSheetWidth(View host) {
             Context context = host.getContext();
             int width = Math.min(ResUtil.dp2px(context, 440), host.getWidth() / 3 + ResUtil.dp2px(context, 20));
@@ -75,6 +70,13 @@ public final class SpeedSettingDialog {
 
     public static final class BottomSheet extends Sheet {
     }
+
+    public static final class SideSheet extends BaseSideSheetDialog {
+
+        @Override
+        protected boolean followsPlaybackTheme() {
+            return true;
+        }
 
         private DialogSpeedSettingBinding binding;
 

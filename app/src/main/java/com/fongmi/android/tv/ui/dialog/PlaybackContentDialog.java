@@ -1,11 +1,14 @@
 package com.fongmi.android.tv.ui.dialog;
 
+import android.content.res.Configuration;
 import android.os.Parcelable;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.fragment.app.DialogFragment;
+import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModel;
@@ -38,10 +41,10 @@ public final class PlaybackContentDialog {
     public void show(FragmentActivity activity) {
         if (!(activity instanceof PlaybackActivity)) return;
         FragmentManager manager = activity.getSupportFragmentManager();
-        if (manager.isStateSaved() || manager.getFragments().stream().anyMatch(Sheet.class::isInstance)) return;
+        if (manager.isStateSaved() || manager.getFragments().stream().anyMatch(f -> f instanceof BottomSheet || f instanceof SideSheet)) return;
         State state = new ViewModelProvider(activity).get(State.class);
         state.tab = type;
-        Sheet next = PlaybackDialog.usesSideSheet(activity) ? new SideSheet() : new BottomSheet();
+        DialogFragment next = PlaybackDialog.usesSideSheet(activity) ? new SideSheet() : new BottomSheet();
         next.showNow(manager, TAG);
     }
 
@@ -106,8 +109,12 @@ public final class PlaybackContentDialog {
         }
     }
 
-    public static final class BottomSheet extends Sheet {
-    }
+    public static final class SideSheet extends BaseSideSheetDialog {
+
+        @Override
+        protected boolean followsPlaybackTheme() {
+            return true;
+        }
 
         private DialogPlaybackContentBinding binding;
         private PlaybackContentPanel panel;

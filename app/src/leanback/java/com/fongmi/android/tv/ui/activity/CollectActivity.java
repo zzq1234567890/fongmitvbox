@@ -176,6 +176,9 @@ public class CollectActivity extends BaseActivity {
         public void run() {
             mBinding.pager.setCurrentItem(mBinding.recycler.getSelectedPosition());
         }
+    };
+
+    private void startSearch() {
         mBinding.result.setText("");
         mViewModel.reset(getKeyword());
         searchWhenSitesReady();
