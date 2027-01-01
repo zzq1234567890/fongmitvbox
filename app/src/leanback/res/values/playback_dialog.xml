@@ -4,7 +4,7 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:paddingStart">@dimen/playback_dialog_inset</item>
-        <item name="android:paddingTop">@dimen/playback_dialog_inset</item>
+        <item name="android:paddingTop">16dp</item>
         <item name="android:paddingEnd">@dimen/playback_dialog_inset</item>
         <item name="android:paddingBottom">@dimen/playback_dialog_spacing</item>
     </style>
@@ -24,8 +24,8 @@
         <item name="backgroundTint">@color/selector_dialog_action_background</item>
         <item name="iconTint">@color/selector_dialog_choice_text</item>
         <item name="rippleColor">@android:color/transparent</item>
-        <item name="strokeColor">@color/selector_focus_stroke</item>
-        <item name="strokeWidth">@dimen/dialog_focus_stroke</item>
+        <item name="strokeColor">@color/selector_playback_dialog_action</item>
+        <item name="strokeWidth">1.5dp</item>
     </style>
 
     <style name="PlaybackTimerExtendButton" parent="PlaybackDialogAction">
@@ -50,9 +50,11 @@
         <item name="singleSelection">true</item>
     </style>
 
-    <style name="PlaybackDialogTab" parent="DialogOutlineControl">
+    <style name="PlaybackDialogTab" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
+        <item name="strokeColor">@color/selector_playback_dialog_tab</item>
+        <item name="strokeWidth">1.5dp</item>
     </style>
 
     <style name="PlaybackSectionTitle" parent="PlaybackOptionHeading">
@@ -110,7 +112,7 @@
         <item name="android:addStatesFromChildren">true</item>
         <item name="android:clipChildren">false</item>
         <item name="android:clipToPadding">false</item>
-        <item name="android:foreground">@drawable/shape_dialog_focus</item>
+        <item name="android:foreground">@drawable/selector_playback_dialog_switch</item>
     </style>
 
     <style name="PlaybackDialogFirstRow" parent="DialogRow">
@@ -118,6 +120,7 @@
         <item name="android:paddingTop">8dp</item>
         <item name="android:paddingEnd">@dimen/playback_dialog_inset</item>
         <item name="android:paddingBottom">8dp</item>
+        <item name="android:gravity">center_vertical</item>
     </style>
 
     <style name="PlaybackDialogTextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">

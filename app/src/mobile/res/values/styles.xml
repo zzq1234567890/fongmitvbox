@@ -1,6 +1,5 @@
 <resources>
 
-    <dimen name="settings_list_inset">16dp</dimen>
 
     <style name="TranslationServiceToolbar">
         <item name="android:layout_height">?attr/actionBarSize</item>
@@ -25,6 +24,7 @@
         <item name="android:statusBarColor">@color/transparent</item>
         <item name="android:navigationBarColor">@color/transparent</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.DialogActions</item>
     </style>
 
     <style name="PageToolbar.Titled" parent="PageToolbar">

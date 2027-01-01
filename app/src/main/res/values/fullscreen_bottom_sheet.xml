@@ -1,7 +1,7 @@
 <resources>
 
     <style name="ThemeOverlay.FullscreenBottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
-        <item name="bottomSheetStyle">@style/FullscreenBottomSheet</item>
+        <item name="bottomSheetStyle">@style/Widget.FullscreenBottomSheet.Modal</item>
     </style>
 
     <style name="FullscreenBottomSheet" parent="Widget.Material3.BottomSheet.Modal">

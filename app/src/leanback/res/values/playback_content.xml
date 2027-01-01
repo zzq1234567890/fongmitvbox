@@ -1,12 +1,16 @@
 <resources>
 
-    <style name="PlaybackContentCurrentAction" parent="PlaybackDialogAction.Compact">
+    <style name="PlaybackContentCurrentAction" parent="PlaybackContentAction">
         <item name="android:focusableInTouchMode">true</item>
+        <item name="android:textColor">@color/selector_content_current</item>
     </style>
 
     <style name="PlaybackContentItem" parent="DialogListItem">
         <item name="android:paddingStart">14dp</item>
         <item name="android:paddingEnd">14dp</item>
+        <item name="android:background">@drawable/selector_chip_round</item>
+        <item name="android:focusable">true</item>
+        <item name="android:focusableInTouchMode">true</item>
     </style>
 
     <style name="PlaybackContentText">

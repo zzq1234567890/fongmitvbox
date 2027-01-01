@@ -1,7 +1,5 @@
 <resources>
 
-    <dimen name="service_dialog_title_spacing">16dp</dimen>
-    <dimen name="service_dialog_first_field_spacing">12dp</dimen>
 
     <style name="ToolbarTextAppearance" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:textSize">20sp</item>
@@ -16,11 +14,6 @@
         <item name="android:layout_height">wrap_content</item>
     </style>
 
-    <style name="PlaybackSettingTab" parent="PlaybackDialogTab">
-        <item name="android:minWidth">48dp</item>
-        <item name="android:paddingStart">8dp</item>
-        <item name="android:paddingEnd">8dp</item>
-    </style>
 
     <style name="SettingsRowProgress" parent="BaseSettingsRowProgress" />
 
