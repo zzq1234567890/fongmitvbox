@@ -7,8 +7,13 @@ plugins {
 }
 
 def localProps = new Properties()
-rootProject.file('local.properties').withInputStream {
-    localProps.load(it)
+def localPropsFile = rootProject.file('local.properties')
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+
+def localProp = { String key, String fallback = '' ->
+    localProps.getProperty(key) ?: project.findProperty(key) ?: System.getenv(key) ?: fallback
 }
 
 android {
@@ -53,11 +58,12 @@ android {
 
     signingConfigs {
         release {
-            storeFile file(localProps['storeFile'])
-            if (localProps['storeType']) storeType localProps['storeType']
-            keyAlias localProps['keyAlias']
-            keyPassword localProps['storePassword']
-            storePassword localProps['storePassword']
+            storeFile file(localProp('storeFile', "${rootDir}/app/FongMi.jks"))
+            def storeType = localProp('storeType')
+            if (storeType) storeType storeType
+            keyAlias localProp('keyAlias')
+            keyPassword localProp('keyPassword', localProp('storePassword'))
+            storePassword localProp('storePassword')
         }
     }
 
