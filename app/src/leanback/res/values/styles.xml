@@ -93,40 +93,264 @@
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
     </style>
 
-    <style name="Theme.App" parent="Theme.Base" />
-
-    <style name="Theme.Crash" parent="Theme.Base">
-        <item name="android:windowBackground">@color/grey_800</item>
-        <item name="android:windowDisablePreview">true</item>
+    <style name="SettingsListToolbar" parent="TranslationServiceToolbar">
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingEnd">@dimen/settings_list_inset</item>
     </style>
 
-    <style name="NoAnim">
+    <style name="SettingsListToolbarAction">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">@dimen/settings_list_header_row_height</item>
+        <item name="android:background">@drawable/selector_toolbar_action</item>
+        <item name="android:focusable">true</item>
+        <item name="android:focusableInTouchMode">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="SettingsContent">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:animateLayoutChanges">true</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">24dp</item>
+    </style>
+
+    <style name="SettingsRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/selector_navigation_item</item>
+        <item name="android:focusable">true</item>
+        <item name="android:focusableInTouchMode">true</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="SettingsLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="SettingsLabel.Source" parent="SettingsLabel">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">0.3</item>
+    </style>
+
+    <style name="SettingsValue">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">end</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="SettingsValue.Source" parent="SettingsValue.Url">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">0.7</item>
+    </style>
+
+    <style name="SettingsActionIcon">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/selector_navigation_item</item>
+        <item name="android:focusable">true</item>
+        <item name="android:focusableInTouchMode">true</item>
+        <item name="android:padding">8dp</item>
+    </style>
+
+    <style name="TranslationServiceText">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="TranslationServiceTabs" parent="Widget.Material3.TabLayout.OnSurface">
+        <item name="android:layout_height">@dimen/settings_list_header_row_height</item>
+        <item name="tabTextAppearance">@style/TextAppearance.TranslationServiceTab</item>
+    </style>
+
+    <style name="TextAppearance.TranslationServiceTab" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="TranslationServiceItem">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/selector_navigation_item</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="Widget.Tv.MaterialSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="thumbTint">@color/selector_switch_thumb</item>
+        <item name="trackTint">@color/selector_switch_track</item>
+        <item name="trackDecoration">@null</item>
+    </style>
+
+    <style name="Widget.Tv.DropDown" parent="Widget.AppCompat.ListView.DropDown">
+        <item name="android:listSelector">@drawable/shape_dialog_row_focus</item>
+    </style>
+
+    <style name="Widget.Tv.Slider" parent="Widget.Material3.Slider">
+        <item name="android:background">@drawable/shape_slider_focus</item>
+        <item name="haloRadius">0dp</item>
+        <item name="thumbColor">@color/selector_slider_active</item>
+        <item name="trackColorActive">@color/selector_slider_active</item>
+    </style>
+
+    <style name="WindowAnimationNone">
         <item name="android:activityOpenEnterAnimation">@null</item>
         <item name="android:activityOpenExitAnimation">@null</item>
         <item name="android:activityCloseEnterAnimation">@null</item>
         <item name="android:activityCloseExitAnimation">@null</item>
     </style>
 
-    <style name="Shadow">
+    <style name="DialogListTitle" parent="DialogTitleWithIcon.Weighted">
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="VideoOption">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/shape_video_option</item>
+        <item name="android:focusable">true</item>
+        <item name="android:focusableInTouchMode">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/selector_item_text</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="VideoOption.Action" parent="VideoOption">
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="PlaybackWidgetPanel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">center</item>
+        <item name="android:background">@drawable/shape_widget</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <style name="PlaybackWidgetMessage" parent="PlaybackWidgetText">
+        <item name="android:layout_gravity">top|center_horizontal</item>
+        <item name="android:layout_marginTop">40dp</item>
+        <item name="android:background">@drawable/shape_widget_message</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <style name="PlaybackWidgetTime">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="PlaybackTextShadow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
         <item name="android:shadowColor">#B0000000</item>
         <item name="android:shadowDx">1.5</item>
         <item name="android:shadowDy">1.5</item>
         <item name="android:shadowRadius">2</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">20sp</item>
     </style>
 
-    <style name="Control">
+    <style name="PlaybackTextShadow.Title" parent="PlaybackTextShadow">
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:ellipsize">marquee</item>
+        <item name="android:singleLine">true</item>
+    </style>
+
+    <style name="PlaybackTextShadow.Subtitle" parent="PlaybackTextShadow">
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/white_80</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="PlaybackTextShadow.Clock" parent="PlaybackTextShadow">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_alignParentEnd">true</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="PagerTabs">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:clipChildren">false</item>
+        <item name="android:clipToPadding">false</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:horizontalSpacing">@dimen/vod_category_spacing</item>
+        <item name="rowHeight">wrap_content</item>
+    </style>
+
+    <style name="PlaybackSideList">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:clipToPadding">false</item>
+        <item name="android:overScrollMode">never</item>
+        <item name="android:padding">@dimen/playback_dialog_inset</item>
+        <item name="android:verticalSpacing">@dimen/dialog_list_spacing</item>
+    </style>
+
+    <style name="PlaybackOptionGrid">
+        <item name="android:horizontalSpacing">@dimen/playback_option_spacing</item>
+        <item name="rowHeight">wrap_content</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">16dp</item>
+        <item name="android:clipChildren">false</item>
+        <item name="android:clipToPadding">false</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <style name="PlaybackController">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">bottom</item>
+        <item name="android:background">@drawable/shape_controller</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingTop">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:paddingBottom">16dp</item>
+    </style>
+
+    <style name="PlaybackControl">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:background">@drawable/selector_chip</item>
         <item name="android:focusable">true</item>
         <item name="android:focusableInTouchMode">true</item>
         <item name="android:nextFocusUp">@id/exo_progress</item>
-        <item name="android:textColor">@color/text</item>
+        <item name="android:textColor">@color/selector_highlight_text</item>
         <item name="android:textSize">14sp</item>
     </style>
 
-    <style name="Control.Script" parent="Control">
-        <item name="android:layout_marginEnd">8dp</item>
+    <style name="MpvScriptItem" parent="DialogListItem" />
+
+    <style name="SettingsPageTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">16dp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">20sp</item>
     </style>
 
     <style name="PlaybackDialogHeader">
@@ -207,13 +431,98 @@
         <item name="android:focusableInTouchMode">true</item>
     </style>
 
-    <style name="PlaybackContentText">
-        <item name="android:textColor">@color/text</item>
+    <style name="VodCardBadge">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textSize">14sp</item>
     </style>
 
-    <style name="MpvScriptItem">
-        <item name="android:background">@drawable/selector_chip</item>
+    <style name="VodCardBadge.Year">
+        <item name="android:background">@drawable/shape_vod_year</item>
+        <item name="android:textColor">?attr/colorSurfaceVariant</item>
+    </style>
+
+    <style name="VodCardBadge.Site">
+        <item name="android:background">@drawable/shape_vod_site</item>
+        <item name="android:textColor">?attr/colorErrorContainer</item>
+    </style>
+
+    <style name="VodCardBadge.Remark">
+        <item name="android:background">@drawable/shape_vod_remark</item>
+        <item name="android:textColor">?attr/colorOnDialogAccent</item>
+    </style>
+
+    <style name="PlaybackControl.Spaced" parent="PlaybackControl">
+        <item name="android:layout_marginEnd">8dp</item>
+    </style>
+
+    <style name="VideoMetadata">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="VodPosterTitle">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">marquee</item>
+        <item name="android:gravity">center</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="PlaybackWidgetText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="SearchSuggestionsList">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">@dimen/search_suggestion_start_margin</item>
+        <item name="android:clipChildren">false</item>
+        <item name="android:clipToPadding">false</item>
+        <item name="android:overScrollMode">never</item>
+    </style>
+
+    <style name="SettingsPageScrollView">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:fillViewport">true</item>
+    </style>
+
+    <style name="DialogEntryText">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/shape_dialog_choice</item>
+        <item name="android:ellipsize">middle</item>
+        <item name="android:focusable">true</item>
         <item name="android:focusableInTouchMode">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/selector_highlight_text</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="SettingsRow.Column.FillHeight" parent="SettingsRow.Column">
+        <item name="android:layout_height">match_parent</item>
+    </style>
+
+    <style name="DialogEntryDelete">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_marginStart">12dp</item>
+        <item name="android:background">@drawable/shape_dialog_focus</item>
+        <item name="android:focusable">true</item>
+        <item name="android:focusableInTouchMode">true</item>
+        <item name="android:padding">8dp</item>
     </style>
 
 </resources>

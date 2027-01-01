@@ -201,6 +201,15 @@ public class SiteApi {
     }
 
     @NonNull
+    public static Result loadDetail(@NonNull Site site, @NonNull String id) throws Exception {
+        if (isSpider(site)) return readSpiderResult("detail", site.spider().detailContent(Arrays.asList(id)));
+        ArrayMap<String, String> params = new ArrayMap<>();
+        params.put("ac", ac(site.getType()));
+        params.put("ids", id);
+        return callResult(site, params, "detail");
+    }
+
+    @NonNull
     public static Result playerContent(@NonNull String key, @NonNull String flag, @NonNull String id) throws Exception {
         return playerContent(key, flag, id, false);
     }

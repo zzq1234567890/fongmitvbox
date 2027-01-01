@@ -210,6 +210,10 @@ public interface PlayerEngine {
     default void setEnding(long endingMs) {
     }
 
+    default void setCurrentEnding(long endingMs) {
+        setEnding(endingMs);
+    }
+
     default boolean isEndingManaged() {
         return false;
     }

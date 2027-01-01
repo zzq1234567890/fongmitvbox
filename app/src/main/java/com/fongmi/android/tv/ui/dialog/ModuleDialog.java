@@ -22,8 +22,8 @@ import com.fongmi.android.tv.databinding.DialogModuleTitleBinding;
 import com.fongmi.android.tv.model.ModuleViewModel;
 import com.fongmi.android.tv.ui.activity.RestartActivity;
 import com.fongmi.android.tv.utils.Util;
-import com.github.bassaer.library.MDColor;
 import com.github.catvod.utils.RuntimeModule;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.Arrays;
@@ -189,7 +189,8 @@ public class ModuleDialog extends BaseAlertDialog {
         boolean passed = health.phase() == ModuleViewModel.HealthPhase.PASSED;
         binding.health.setVisibility(installed && (passed || health.phase() == ModuleViewModel.HealthPhase.FAILED) ? View.VISIBLE : View.INVISIBLE);
         binding.health.setImageResource(passed ? R.drawable.ic_action_check : R.drawable.ic_module_info);
-        binding.health.setImageTintList(ColorStateList.valueOf(passed ? MDColor.GREEN_700 : MDColor.RED_600));
+        int color = passed ? colorPrimary : colorError;
+        binding.health.setImageTintList(ColorStateList.valueOf(MaterialColors.getColor(binding.health, color)));
         binding.health.setContentDescription(getString(model.getHealthText(health)));
     }
 

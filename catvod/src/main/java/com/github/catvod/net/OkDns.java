@@ -71,6 +71,7 @@ public class OkDns implements Dns {
     }
 
     public void clear() {
+        local = Map.of();
         map.clear();
         cache.clear();
     }
@@ -81,10 +82,17 @@ public class OkDns implements Dns {
     }
 
     private String get(String hostname) {
-        String target = map.get(hostname);
-        if (target != null) return target;
-        for (Map.Entry<String, String> entry : map.entrySet()) if (Util.containOrMatch(hostname, entry.getKey())) return entry.getValue();
-        return hostname;
+        Map<String, String> local = this.local;
+        String target = local.get(hostname);
+        if (target == null) target = map.get(hostname);
+        if (target == null) target = match(local, hostname);
+        if (target == null) target = match(map, hostname);
+        return target == null ? hostname : target;
+    }
+
+    private String match(Map<String, String> hosts, String hostname) {
+        for (Map.Entry<String, String> entry : hosts.entrySet()) if (Util.containOrMatch(hostname, entry.getKey())) return entry.getValue();
+        return null;
     }
 
     private static boolean isIpLiteral(String host) {

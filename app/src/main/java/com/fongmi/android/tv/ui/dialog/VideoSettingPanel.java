@@ -6,8 +6,10 @@ import android.view.View;
 import android.widget.CompoundButton;
 
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.media3.common.DolbyVisionOutputPolicy;
 import androidx.media3.common.Player;
+import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.mpvplayer.MpvPlayer;
 import com.fongmi.android.tv.player.mpv.MpvVideoOutputOption;
 
@@ -19,17 +21,20 @@ import com.fongmi.android.tv.player.effect.video.VideoEffectPreset;
 import com.fongmi.android.tv.player.effect.video.VideoEffectProfile;
 import com.fongmi.android.tv.player.mpv.MpvUtil;
 import com.fongmi.android.tv.setting.OutputSetting;
+import com.fongmi.android.tv.setting.OutputSetting.Anime4kMode;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.VideoSetting;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.SliderUtil;
+import com.fongmi.android.tv.utils.Util;
 import com.github.catvod.utils.Task;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.slider.Slider;
 import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.MoreExecutors;
 
 import java.util.List;
@@ -66,12 +71,17 @@ final class VideoSettingPanel implements Player.Listener {
     private boolean effectsSupported;
     private int effectsError;
     private boolean released;
+    private boolean resettingAdvanced;
+    private boolean sdrOutputBeforeChange;
+    @Nullable private ListenableFuture<Void> sdrOutputChange;
+    @Nullable private ListenableFuture<Void> anime4kChange;
 
     VideoSettingPanel(DialogVideoSettingBinding binding, PlayerManager player) {
         this.binding = binding;
         this.player = player;
         this.eventSource = player.getVideoSettingEventSource();
         this.motionPanel = new MotionSettingPanel(binding.motion, eventSource, player.getExoMotionController());
+        this.deinterlacePanel = eventSource instanceof MpvPlayer mpv ? new MpvDeinterlaceSettingPanel(binding.deinterlace, mpv) : null;
     }
 
     void bind() {
@@ -90,8 +100,15 @@ final class VideoSettingPanel implements Player.Listener {
         released = true;
         if (eventSource != null) eventSource.removeListener(this);
         motionPanel.release();
+        if (deinterlacePanel != null) {
+            deinterlacePanel.release();
+        } else {
+            binding.deinterlace.deinterlaceToggle.setOnClickListener(null);
+            binding.deinterlace.getRoot().setVisibility(View.GONE);
+        }
         binding.tabGroup.clearOnButtonCheckedListeners();
         binding.tunnel.setOnCheckedChangeListener(null);
+        binding.sdrVideoOutput.sdrOutput.setOnClickListener(null);
         binding.dolbyVisionGroup.setOnCheckedStateChangeListener(null);
         binding.mpvOutput.mpvGpuNext.setOnClickListener(null);
         binding.mpvOutput.mpvVulkan.setOnClickListener(null);
@@ -101,24 +118,99 @@ final class VideoSettingPanel implements Player.Listener {
 
     @Override
     public void onEvents(Player source, Player.Events events) {
-        if (source != player.getVideoSettingEventSource()) return;
-        if (events.containsAny(Player.EVENT_TRACKS_CHANGED, Player.EVENT_RENDERED_FIRST_FRAME, Player.EVENT_PLAYBACK_STATE_CHANGED)) {
+        if (source != player.getVideoSettingEventSource()) {
+            updateAnime4k();
+            return;
+        }
+        if (events.containsAny(Player.EVENT_TRACKS_CHANGED, Player.EVENT_RENDERED_FIRST_FRAME, Player.EVENT_PLAYBACK_STATE_CHANGED, Player.EVENT_MEDIA_ITEM_TRANSITION)) {
             updateControls();
-            updateMpvOutput();
+            updateVideoOutput();
+            updateAnime4k();
             motionPanel.updateMotion();
         }
     }
 
     private void bindAdvanced() {
         bindTunneling();
+        if (deinterlacePanel != null) deinterlacePanel.bind();
+        else if (eventSource instanceof ExoPlayer) binding.deinterlace.deinterlaceToggle.setOnClickListener(this::onExoDeinterlacingClicked);
         bindDolbyVision();
-        bindMpvOutput();
+        binding.sdrVideoOutput.sdrOutput.setOnClickListener(this::onSdrOutputClicked);
+        bindVideoOutput();
+        bindAnime4k();
+    }
+
+    private void onExoDeinterlacingClicked(View view) {
+        if (resettingAdvanced) return;
+        player.setExoDeinterlacing(eventSource, binding.deinterlace.deinterlaceToggle.isChecked());
+        if (!released) updateExoDeinterlacing();
+    }
+
+    private void updateExoDeinterlacing() {
+        if (!(eventSource instanceof ExoPlayer)) return;
+        boolean available = player.canSetExoDeinterlacing(eventSource);
+        if (!available && binding.deinterlace.deinterlaceToggle.hasFocus()) binding.tabAdvanced.requestFocus();
+        binding.deinterlace.getRoot().setVisibility(available ? View.VISIBLE : View.GONE);
+        binding.deinterlace.deinterlaceToggle.setChecked(player.isExoDeinterlacingEnabled());
+        binding.deinterlace.deinterlaceToggle.setEnabled(available && !resettingAdvanced);
+    }
+
+    private boolean canChangeSdrOutput() {
+        if (player.isReleased() || eventSource != player.getVideoSettingEventSource()) return false;
+        if (eventSource instanceof ExoPlayer exo) return exo.supportsSdrVideoOutput();
+        return eventSource instanceof MpvPlayer mpv && mpv.supportsSdrVideoOutput();
+    }
+
+    private boolean isSdrOutputEnabled() {
+        if (player.isReleased() || eventSource != player.getVideoSettingEventSource()) return false;
+        if (eventSource instanceof ExoPlayer exo) return exo.isSdrVideoOutputEnabled();
+        return eventSource instanceof MpvPlayer mpv && mpv.isSdrVideoOutputEnabled();
+    }
+
+    private void updateSdrOutput() {
+        boolean pending = sdrOutputChange != null;
+        boolean available = canChangeSdrOutput();
+        boolean enabled = pending ? sdrOutputBeforeChange : isSdrOutputEnabled();
+        if (!pending && !available && binding.sdrVideoOutput.sdrOutput.hasFocus()) binding.tabAdvanced.requestFocus();
+        binding.sdrVideoOutput.getRoot().setVisibility(pending || available || enabled ? View.VISIBLE : View.GONE);
+        binding.sdrVideoOutput.sdrOutput.setChecked(enabled);
+        binding.sdrVideoOutput.sdrOutput.setEnabled(pending || available);
+        binding.sdrVideoOutput.sdrOutput.setClickable(!pending && available && !resettingAdvanced);
+    }
+
+    private void onSdrOutputClicked(View view) {
+        if (resettingAdvanced || sdrOutputChange != null || !canChangeSdrOutput()) {
+            updateSdrOutput();
+            return;
+        }
+        sdrOutputBeforeChange = isSdrOutputEnabled();
+        boolean enabled = binding.sdrVideoOutput.sdrOutput.isChecked();
+        ListenableFuture<Void> change = requestSdrOutput(enabled);
+        sdrOutputChange = change;
+        updateSdrOutput();
+        Futures.addCallback(change, Task.callback(result -> onSdrOutputFinished(null), this::onSdrOutputFinished), ContextCompat.getMainExecutor(view.getContext()));
+    }
+
+    private ListenableFuture<Void> requestSdrOutput(boolean enabled) {
+        if (eventSource instanceof ExoPlayer exo) return exo.setSdrVideoOutputEnabled(enabled);
+        if (eventSource instanceof MpvPlayer mpv) return mpv.setSdrVideoOutputEnabled(enabled);
+        return Futures.immediateCancelledFuture();
+    }
+
+    private void onSdrOutputFinished(@Nullable Throwable error) {
+        sdrOutputChange = null;
+        if (released) return;
+        updateSdrOutput();
+        if (eventSource != player.getVideoSettingEventSource()) return;
+        if (error != null && !(error instanceof CancellationException)) Notify.show(Notify.getError(R.string.player_sdr_output, error));
     }
 
     private void bindTunneling() {
         boolean tunnelingAvailable = player.canSetTunneling();
         binding.tunnelRow.setVisibility(tunnelingAvailable ? View.VISIBLE : View.GONE);
+        binding.tunnel.setOnCheckedChangeListener(null);
         binding.tunnel.setChecked(OutputSetting.isTunnelingEnabled());
+        binding.tunnel.setEnabled(!resettingAdvanced);
         if (tunnelingAvailable) binding.tunnel.setOnCheckedChangeListener(this::onTunnelChanged);
     }
 
@@ -138,6 +230,7 @@ final class VideoSettingPanel implements Player.Listener {
             default -> binding.dolbyVisionAuto;
         };
         binding.dolbyVisionGroup.check(chip.getId());
+        applyEnabled(binding.dolbyVisionGroup, !resettingAdvanced);
     }
 
     @DolbyVisionOutputPolicy.Mode
@@ -155,7 +248,7 @@ final class VideoSettingPanel implements Player.Listener {
     }
 
     private void onDolbyVisionChecked(ChipGroup group, List<Integer> checkedIds) {
-        if (checkedIds.isEmpty()) return;
+        if (resettingAdvanced || checkedIds.isEmpty()) return;
         int chipId = checkedIds.get(0);
         int mode = DolbyVisionOutputPolicy.AUTO;
         if (chipId == R.id.dolbyVisionOn) mode = DolbyVisionOutputPolicy.ASSUME_SUPPORTED;
@@ -184,7 +277,8 @@ final class VideoSettingPanel implements Player.Listener {
 
     private void updateMpvControls() {
         updateDolbyVision();
-        updateMpvOutput();
+        updateVideoOutput();
+        updateAnime4k();
         updateControls();
     }
 
@@ -290,11 +384,12 @@ final class VideoSettingPanel implements Player.Listener {
         }
         Futures.addCallback(player.setMpvVideoOutput(eventSource, option, enabled), Task.callback(
                 result -> onMpvOutputFinished(null), this::onMpvOutputFinished), MoreExecutors.directExecutor());
-        updateMpvOutput();
+        updateVideoOutput();
     }
 
     private void onMpvOutputFinished(@Nullable Throwable error) {
         if (released) return;
+        motionPanel.updateMotion();
         updateMpvControls();
         if (error != null && !(error instanceof CancellationException)) Notify.show(Notify.getError(R.string.mpv_script_error, error));
     }
@@ -333,19 +428,26 @@ final class VideoSettingPanel implements Player.Listener {
     }
 
     private void bindReset() {
+        binding.reset.setEnabled(true);
         binding.reset.setOnClickListener(this::onReset);
         binding.reset.setOnLongClickListener(this::onResetLong);
     }
 
     private boolean onResetLong(View view) {
-        resetAll();
+        if (canChangeAdvanced()) resetAll();
         return true;
     }
 
     private void onReset(View view) {
+        if (resettingAdvanced) return;
         previewOriginal(false);
-        if (currentTab == 0) resetPreset();
-        else resetAdjust();
+        switch (currentTab) {
+            case 0 -> resetPreset();
+            case 1 -> resetAdjust();
+            case TAB_ADVANCED -> {
+                if (canChangeAdvanced()) resetAdvanced();
+            }
+        }
     }
 
     private void resetPreset() {
@@ -366,6 +468,40 @@ final class VideoSettingPanel implements Player.Listener {
         VideoSetting.reset();
         syncControls();
         apply();
+        resetAdvanced();
+    }
+
+    private boolean canChangeAdvanced() {
+        if (resettingAdvanced || released || player.isReleased() || eventSource != player.getVideoSettingEventSource()) return false;
+        if (!isAdvancedChangePending()) return true;
+        Notify.show(R.string.dialog_processing);
+        return false;
+    }
+
+    private boolean isAdvancedChangePending() {
+        return sdrOutputChange != null || anime4kChange != null || motionPanel.isUpdatePending() || deinterlacePanel != null && deinterlacePanel.isUpdatePending();
+    }
+
+    private void resetAdvanced() {
+        setResettingAdvanced(true);
+        var executor = ContextCompat.getMainExecutor(binding.getRoot().getContext());
+        ListenableFuture<Void> change = new VideoAdvancedReset(player, eventSource).apply(executor);
+        Futures.addCallback(change, Task.callback(result -> onAdvancedResetFinished(null), this::onAdvancedResetFinished), executor);
+    }
+
+    private void onAdvancedResetFinished(@Nullable Throwable error) {
+        if (released || eventSource != player.getVideoSettingEventSource()) return;
+        setResettingAdvanced(false);
+        if (error != null && !(error instanceof CancellationException)) Notify.show(Notify.getError(R.string.video_effect_reset, error));
+    }
+
+    private void setResettingAdvanced(boolean resetting) {
+        resettingAdvanced = resetting;
+        binding.reset.setEnabled(!resetting);
+        motionPanel.setResetting(resetting);
+        if (deinterlacePanel != null) deinterlacePanel.setResetting(resetting);
+        bindTunneling();
+        updateMpvControls();
     }
 
     private void setupSlider(ViewSettingSliderBinding item, int titleRes, float from, float to, float step, float initial, String format, Consumer<Float> setter) {
@@ -451,7 +587,6 @@ final class VideoSettingPanel implements Player.Listener {
         boolean effectsTab = currentTab != TAB_ADVANCED;
         boolean visible = effectsError != 0 && effectsTab;
         applyEnabled(binding.compare, effectsSupported && VideoSetting.isEnabled() && effectsTab);
-        applyEnabled(binding.reset, effectsTab);
         binding.unsupported.setVisibility(visible ? View.VISIBLE : View.GONE);
         if (visible) binding.unsupported.setText(effectsError);
     }

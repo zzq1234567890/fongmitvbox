@@ -5,9 +5,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
-import androidx.fragment.app.FragmentManager;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.databinding.DialogSubtitleSettingBinding;
@@ -23,14 +21,10 @@ public final class SubtitleSettingDialog {
     }
 
     public void show(FragmentActivity activity) {
-        FragmentManager manager = activity.getSupportFragmentManager();
-        if (manager.isStateSaved()) return;
-        for (Fragment fragment : manager.getFragments()) if (fragment instanceof BottomSheet || fragment instanceof SideSheet) return;
-        if (Util.isFullscreenLand(activity) || Util.isLeanback()) new SideSheet().show(manager, null);
-        else new BottomSheet().show(manager, null);
+        PlaybackDialog.showSetting(activity, "subtitle_setting", BottomSheet::new, SideSheet::new);
     }
 
-    public static final class BottomSheet extends BaseBottomSheetDialog {
+    public static final class BottomSheet extends PlaybackSheetDialog {
 
         private final ExternalFontSelector fontSelector = ExternalFontSelector.forSubtitles(this, this::onFontSelected);
         private DialogSubtitleSettingBinding binding;
@@ -53,6 +47,7 @@ public final class SubtitleSettingDialog {
         }
 
         private void bindPlayer(PlayerManager player) {
+            PlaybackChoiceDialog.dismiss(this);
             if (panel != null) panel.release();
             fontSelector.release();
             panel = null;
@@ -84,6 +79,11 @@ public final class SubtitleSettingDialog {
 
     public static final class SideSheet extends BaseSideSheetDialog {
 
+        @Override
+        protected boolean followsPlaybackTheme() {
+            return true;
+        }
+
         private final ExternalFontSelector fontSelector = ExternalFontSelector.forSubtitles(this, this::onFontSelected);
         private DialogSubtitleSettingBinding binding;
         private SubtitleSettingPanel panel;
@@ -100,6 +100,7 @@ public final class SubtitleSettingDialog {
         }
 
         private void bindPlayer(PlayerManager player) {
+            PlaybackChoiceDialog.dismiss(this);
             if (panel != null) panel.release();
             fontSelector.release();
             panel = null;

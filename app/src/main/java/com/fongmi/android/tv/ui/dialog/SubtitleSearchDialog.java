@@ -68,6 +68,7 @@ public final class SubtitleSearchDialog extends BaseBottomSheetDialog implements
     private DialogSubtitleSearchBinding binding;
     private PlayerManager player;
     private boolean keywordInitialized;
+    private boolean restoreProgress;
     private String keyword;
     private String episode;
     private SubtitleQuery query;
@@ -136,7 +137,7 @@ public final class SubtitleSearchDialog extends BaseBottomSheetDialog implements
         binding.recycler.setAdapter(adapter);
         binding.recycler.setItemAnimator(null);
         binding.recycler.setHasFixedSize(false);
-        binding.recycler.addItemDecoration(new SpaceItemDecoration(1, 16));
+        binding.recycler.addItemDecoration(new SpaceItemDecoration(binding.recycler, R.dimen.dialog_list_spacing));
         binding.recycler.addOnScrollListener(scroller);
         resolveSearchSources();
         PlaybackDialog.observe(this, this::bindPlayer);

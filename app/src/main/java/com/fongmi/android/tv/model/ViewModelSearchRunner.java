@@ -29,9 +29,17 @@ final class ViewModelSearchRunner {
     }
 
     void start(List<Site> sites, Function<Site, Callable<Result>> taskFactory, Consumer<Result> onResult) {
+        start(sites, taskFactory, onResult, () -> {});
+    }
+
+    void start(List<Site> sites, Function<Site, Callable<Result>> taskFactory, Consumer<Result> onResult, Runnable onComplete) {
         int current = nextEpoch();
         cancelFutures();
-        sites.forEach(site -> execute(taskFactory.apply(site), current, onResult));
+        AtomicInteger remaining = new AtomicInteger(sites.size());
+        if (sites.isEmpty()) onComplete.run();
+        else sites.forEach(site -> execute(taskFactory.apply(site), current, onResult, () -> {
+            if (remaining.decrementAndGet() == 0) onComplete.run();
+        }));
     }
 
     void stop() {
@@ -53,7 +61,11 @@ final class ViewModelSearchRunner {
         futures.add(future);
         Futures.addCallback(future, Task.callback(
                 result -> {
-                    if (epoch.get() == current) onResult.accept(result);
+                    if (epoch.get() != current) return;
+                    onResult.accept(result);
+                    if (epoch.get() == current) onFinished.run();
+                }, error -> {
+                    if (epoch.get() == current) onFinished.run();
                 }
         ), callbackExecutor);
     }

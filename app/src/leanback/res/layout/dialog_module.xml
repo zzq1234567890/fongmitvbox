@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    style="@style/DialogScrollView"
     android:focusable="true"
-    android:focusableInTouchMode="true"
-    android:overScrollMode="never">
+    android:focusableInTouchMode="true">
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
@@ -74,11 +72,7 @@
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/error"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:accessibilityLiveRegion="polite"
-            android:textColor="?attr/colorError"
+            style="@style/ModuleDialogErrorText"
             android:textSize="16sp"
             android:visibility="gone" />
 
@@ -89,14 +83,26 @@
             android:orientation="horizontal"
             android:visibility="gone">
 
-            <com.google.android.material.textview.MaterialTextView
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/remove"
                 style="@style/DialogButton"
                 android:layout_marginEnd="12dp"
                 android:text="@string/module_remove"
                 android:visibility="gone" />
 
-            <com.google.android.material.textview.MaterialTextView
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@android:id/button2"
+                style="@style/DialogSecondaryButton"
+                android:layout_marginEnd="@dimen/dialog_button_spacing"
+                android:text="@string/dialog_negative"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/test"
                 style="@style/DialogButton"
                 android:text="@string/module_test"

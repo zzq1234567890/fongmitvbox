@@ -6,11 +6,12 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.AdapterArrayBinding;
-import com.fongmi.android.tv.utils.ResUtil;
+import com.fongmi.android.tv.setting.Setting;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +36,7 @@ public class ArrayAdapter extends RecyclerView.Adapter<ArrayAdapter.ViewHolder> 
         nextFocusUp = R.id.episode;
     }
 
-    public void addAll(List<String> items) {
+    public void addAll(List<Item> items) {
         mItems.clear();
         mItems.addAll(items);
         notifyDataSetChanged();
@@ -102,6 +103,7 @@ public class ArrayAdapter extends RecyclerView.Adapter<ArrayAdapter.ViewHolder> 
     public interface OnClickListener {
 
         void onRevSort();
+        void onEpisodeNames();
 
         void onRevPlay(TextView view);
 

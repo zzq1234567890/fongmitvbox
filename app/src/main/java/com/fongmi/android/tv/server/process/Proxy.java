@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.server.process;
 
+import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.loader.BaseLoader;
 import com.fongmi.android.tv.server.Nano;
 import com.fongmi.android.tv.server.impl.Process;
@@ -21,6 +22,16 @@ import fi.iki.elonen.NanoHTTPD.Response.Status;
 public class Proxy implements Process {
 
     private static final String INVALID_RESPONSE = "Invalid proxy response";
+
+    private final VodConfig config;
+
+    public Proxy() {
+        this(null);
+    }
+
+    public Proxy(VodConfig config) {
+        this.config = config;
+    }
 
     @Override
     public boolean isRequest(IHTTPSession session, String url) {

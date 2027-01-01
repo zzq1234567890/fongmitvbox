@@ -18,6 +18,7 @@ import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.common.PriorityTaskManager;
 import androidx.media3.common.TrackSelectionOverride;
+import androidx.media3.common.text.SubtitleSelection.PrimaryResult;
 import androidx.media3.common.Tracks;
 import androidx.media3.common.audio.BufferedPlaybackPcmCapture;
 import androidx.media3.common.text.CueGroup;
@@ -41,6 +42,7 @@ import androidx.media3.exoplayer.source.preload.NextMediaItemPreload;
 import androidx.media3.exoplayer.text.SubtitleTrackInfo;
 import androidx.media3.exoplayer.util.EventLogger;
 import androidx.media3.ui.PlayerView;
+import androidx.media3.ui.libass.LibassPlayerViewController.SubtitleDragTarget;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
@@ -60,6 +62,8 @@ import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+
+import okhttp3.WebSocket;
 
 import okhttp3.WebSocket;
 
@@ -164,7 +168,7 @@ public class ExoPlayerEngine implements PlayerEngine, AnalyticsListener {
 
     @Override
     public boolean canReuseForPreload() {
-        return !session.hasPlaybackSettingsChanged();
+        return !isDeinterlacingEnabled() && !session.hasPlaybackSettingsChanged();
     }
 
     @Override
@@ -387,6 +391,7 @@ public class ExoPlayerEngine implements PlayerEngine, AnalyticsListener {
 
     @Override
     public void prepareForNewMedia() {
+        setDeinterlacingEnabled(false);
         subtitles.prepareForNewMedia();
     }
 
@@ -628,6 +633,16 @@ public class ExoPlayerEngine implements PlayerEngine, AnalyticsListener {
     @Override
     public void applySubtitleStyle() {
         subtitles.applySubtitleStyle();
+    }
+
+    @Nullable
+    public SubtitleDragTarget getSubtitleDragTarget(PlayerView view, float x, float y, float reach) {
+        return subtitles.getSubtitleDragTarget(view, x, y, reach);
+    }
+
+    @Override
+    public void setSubtitleOutputVisibility(boolean primaryVisible, boolean secondaryVisible) {
+        subtitles.setSubtitleOutputVisibility(primaryVisible, secondaryVisible);
     }
 
     @Override

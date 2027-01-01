@@ -1,5 +1,7 @@
 package com.fongmi.android.tv;
 
+import android.content.res.Resources;
+
 import com.fongmi.android.tv.bean.Style;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.utils.ResUtil;

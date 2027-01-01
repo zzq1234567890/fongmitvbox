@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
+    style="@style/DialogColumn"
     android:padding="24dp">
 
     <com.fongmi.android.tv.ui.custom.CustomEditText
@@ -11,14 +9,16 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/dialog_underlined_input_action_spacing"
         android:hint="@string/player_ua"
-        android:imeOptions="actionDone"
         android:importantForAutofill="no"
-        android:nextFocusDown="@id/positive"
+        android:nextFocusDown="@android:id/button3"
         android:inputType="text"
-        android:singleLine="true"
-        android:textSize="18sp" />
+        android:textSize="16sp">
 
-    <androidx.appcompat.widget.LinearLayoutCompat
+        <requestFocus />
+
+    </com.fongmi.android.tv.ui.custom.CustomEditText>
+
+    <com.fongmi.android.tv.ui.custom.DialogButtonBar
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal">
@@ -40,5 +40,10 @@
             style="@style/DialogButton"
             android:text="@string/dialog_negative" />
 
-    </androidx.appcompat.widget.LinearLayoutCompat>
+        <com.google.android.material.button.MaterialButton
+            android:id="@android:id/button1"
+            style="@style/DialogSaveButton.Spaced"
+            android:text="@string/dialog_positive" />
+
+    </com.fongmi.android.tv.ui.custom.DialogButtonBar>
 </androidx.appcompat.widget.LinearLayoutCompat>

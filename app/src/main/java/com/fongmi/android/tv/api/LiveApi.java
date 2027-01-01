@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.api;
 
 import androidx.annotation.NonNull;
+import androidx.media3.exoplayer.rtsp.RtspMediaSource;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.LiveConfig;
@@ -54,14 +55,14 @@ public class LiveApi {
     @NonNull
     public static Result getUrl(@NonNull Channel item) throws Exception {
         Result result = resolveUrl(item);
-        item.applyAuth(result);
+        if (!result.hasMsg()) item.applyAuth(result);
         return result;
     }
 
     @NonNull
     public static Result getUrl(@NonNull Channel item, @NonNull EpgData data) throws Exception {
         Result result = resolveUrl(item);
-        if (Source.isPush(result.getUrl().v())) return result;
+        if (result.hasMsg() || Source.isPush(result.getUrl().v())) return result;
         result.setTimeshift(null);
         result.setUrl(item.getCatchup().format(result.getRealUrl(), data));
         BaseLoader.get().requireProxy(result.getRealUrl());
@@ -84,7 +85,7 @@ public class LiveApi {
     private static Result resolveUrl(Channel item) throws Exception {
         Source.get().stop();
         Result result = item.result();
-        result.setUrl(Source.get().fetch(result));
+        if (!result.hasMsg()) result.setUrl(Source.get().fetch(result));
         return result;
     }
 

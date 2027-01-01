@@ -39,7 +39,7 @@ import com.google.android.material.sidesheet.SideSheetDialog;
 import java.util.List;
 import java.util.Objects;
 
-public final class DanmakuSearchDialog extends BaseBottomSheetDialog implements DanmakuAdapter.OnClickListener, DanmakuListener {
+public final class DanmakuSearchDialog extends BaseListSheetDialog implements DanmakuAdapter.OnClickListener, DanmakuListener {
 
     private final DanmakuApi api = new DanmakuApi();
     private final DanmakuAdapter adapter;

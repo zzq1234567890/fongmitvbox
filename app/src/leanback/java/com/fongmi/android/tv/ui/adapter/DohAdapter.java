@@ -37,6 +37,10 @@ public class DohAdapter extends RecyclerView.Adapter<DohAdapter.ViewHolder> {
         return select;
     }
 
+    public String getLabel(int position) {
+        return mItems.get(position).getName();
+    }
+
     @Override
     public int getItemCount() {
         return mItems.size();

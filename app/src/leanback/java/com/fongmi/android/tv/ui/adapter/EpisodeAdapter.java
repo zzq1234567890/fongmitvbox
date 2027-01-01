@@ -7,10 +7,11 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.media3.common.MediaMetadata;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Episode;
-import com.fongmi.android.tv.databinding.AdapterEpisodeBinding;
 import com.fongmi.android.tv.utils.ResUtil;
 
 import java.util.ArrayList;
@@ -28,7 +29,12 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.ViewHold
     private int columns;
 
     public EpisodeAdapter(OnClickListener listener) {
+        this(listener, false);
+    }
+
+    public EpisodeAdapter(OnClickListener listener, boolean fullWidth) {
         mListener = listener;
+        this.fullWidth = fullWidth;
         mItems = new ArrayList<>();
         defaultMaxWidth = ResUtil.getScreenWidth() - ResUtil.dp2px(48);
         maxWidth = defaultMaxWidth;
@@ -135,7 +141,8 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.ViewHold
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterEpisodeBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        int layout = fullWidth ? R.layout.adapter_playback_choice : R.layout.adapter_episode;
+        return new ViewHolder((TextView) LayoutInflater.from(parent.getContext()).inflate(layout, parent, false));
     }
 
     @Override
@@ -163,11 +170,11 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.ViewHold
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
 
-        private final AdapterEpisodeBinding binding;
+        private final TextView text;
 
-        ViewHolder(@NonNull AdapterEpisodeBinding binding) {
-            super(binding.getRoot());
-            this.binding = binding;
+        ViewHolder(@NonNull TextView text) {
+            super(text);
+            this.text = text;
         }
     }
 }

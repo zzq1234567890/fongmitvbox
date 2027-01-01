@@ -9,6 +9,8 @@ import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
 import androidx.media3.common.MediaSegment;
 import androidx.media3.common.MimeTypes;
+import androidx.media3.common.util.HlsSampleAesConfig;
+import androidx.media3.exoplayer.rtsp.RtspMediaSource;
 
 import com.fongmi.android.tv.bean.Danmaku;
 import com.fongmi.android.tv.bean.Drm;
@@ -29,10 +31,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 public class PlaySpec {
 
     private Map<String, String> headers;
+    @Nullable private Map<String, String> manifestHeaders;
+    @Nullable private HlsSampleAesConfig hlsSampleAesConfig;
     private final List<Danmaku> danmakus;
     private MediaMetadata metadata;
     private List<Sub> subs;
@@ -144,6 +149,7 @@ public class PlaySpec {
     }
 
     public void setUrl(String url) {
+        if (!Objects.equals(this.url, url)) hlsSampleAesConfig = null;
         this.url = url;
         sabr = null;
         youTubeVideoId = null;
@@ -222,6 +228,28 @@ public class PlaySpec {
 
     public void setHeaders(Map<String, String> headers) {
         this.headers = headers;
+    }
+
+    @Nullable
+    public Map<String, String> getManifestHeaders() {
+        if (manifestHeaders == null || auth == null) return manifestHeaders;
+        Map<String, String> prepared = new HashMap<>(manifestHeaders);
+        prepared.putAll(auth.getHeaders(url, manifestHeaders));
+        return prepared;
+    }
+
+    @Nullable
+    public HlsSampleAesConfig getHlsSampleAesConfig() {
+        return getDrm() == null ? hlsSampleAesConfig : null;
+    }
+
+    public boolean hasM3uOptions() {
+        return hasCustomM3uRequests() || getHlsSampleAesConfig() != null;
+    }
+
+    public boolean hasCustomM3uRequests() {
+        Drm drm = getDrm();
+        return manifestHeaders != null || drm != null && drm.hasLicenseFormat();
     }
 
     public void refresh() {

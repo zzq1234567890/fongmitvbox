@@ -12,7 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import androidx.viewbinding.ViewBinding;
 
-import com.fongmi.android.tv.utils.ResUtil;
+import com.fongmi.android.tv.R;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public abstract class BaseAlertDialog extends DialogFragment {
@@ -37,6 +37,10 @@ public abstract class BaseAlertDialog extends DialogFragment {
 
     protected MaterialAlertDialogBuilder builder() {
         return new MaterialAlertDialogBuilder(requireActivity());
+    }
+
+    protected MaterialAlertDialogBuilder saveBuilder() {
+        return new MaterialAlertDialogBuilder(requireActivity(), R.style.ThemeOverlay_DialogSave);
     }
 
     protected void initView() {

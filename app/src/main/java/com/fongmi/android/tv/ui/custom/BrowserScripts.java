@@ -259,6 +259,18 @@ final class BrowserScripts {
               else if (element.readyState >= 2 && element.videoWidth > 0) markRendered();
               else element.addEventListener('loadeddata', markRendered, {once: true});
           };
+          let suppressedLoopElement = null;
+          const updateVideoLoop = target => {
+              const element = window.__fongmiVideoLoopSuppressed && target && target.kind === 'video' ? target.element : null;
+              if (suppressedLoopElement && suppressedLoopElement !== element) {
+                  suppressedLoopElement.loop = true;
+                  suppressedLoopElement = null;
+              }
+              if (element && element.loop) {
+                  suppressedLoopElement = element;
+                  element.loop = false;
+              }
+          };
           const stateOf = target => {
               if (!target) return [0, false, true, false, window.innerWidth, window.innerHeight, 0, -1, false, 0, false];
               const element = target.element;
@@ -402,6 +414,14 @@ final class BrowserScripts {
           const runtime = window.__fongmiPlaybackRuntime;
           return runtime ? runtime.stateOf(window.__fongmiPlaybackTarget || null) : null;
       })()
+      """;
+    static final String VIDEO_LOOP_SUPPRESSED = """
+      window.__fongmiVideoLoopSuppressed = true;
+      if (window.__fongmiPlaybackRuntime) window.__fongmiPlaybackRuntime.updateVideoLoop(window.__fongmiPlaybackTarget);
+      """;
+    static final String VIDEO_LOOP_RESTORED = """
+      window.__fongmiVideoLoopSuppressed = false;
+      if (window.__fongmiPlaybackRuntime) window.__fongmiPlaybackRuntime.updateVideoLoop(window.__fongmiPlaybackTarget);
       """;
     static final String PAUSE = """
       (() => {

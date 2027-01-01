@@ -5,6 +5,8 @@ import android.view.View;
 import android.widget.ImageView;
 
 import androidx.annotation.Nullable;
+import androidx.media3.common.util.HlsSampleAesConfig;
+import androidx.media3.common.util.Util;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
@@ -151,6 +153,57 @@ public class Channel {
         return getUrls().isEmpty() ? getDrm() : lineDrmAt(safeIndex());
     }
 
+    public Map<String, String> getM3uProperties(int line) {
+        M3uLine options = m3uLines == null ? null : m3uLines.get(line);
+        return options == null ? Map.of() : options.properties();
+    }
+
+    public void addM3uLine(String url, Map<String, String> properties, M3uHeaders headers, @Nullable Drm drm, boolean invalidLicenseUrl) {
+        List<String> lines = getUrls();
+        lines.add(url);
+        if (!properties.isEmpty() || !headers.isEmpty() || drm != null || invalidLicenseUrl) setM3uLine(lines.size() - 1, new M3uLine(Map.copyOf(properties), headers, drm, invalidLicenseUrl));
+    }
+
+    public void appendM3uLines(Channel item) {
+        List<String> lines = getUrls();
+        int offset = lines.size();
+        lines.addAll(item.getUrls());
+        if (item.m3uLines != null) item.m3uLines.forEach((line, options) -> setM3uLine(offset + line, options));
+    }
+
+    private void setM3uLine(int line, M3uLine options) {
+        if (m3uLines == null) m3uLines = new HashMap<>();
+        m3uLines.put(line, options);
+    }
+
+    @Nullable
+    private M3uLine getM3uLine() {
+        return m3uLines == null ? null : m3uLines.get(getIndex());
+    }
+
+    private record M3uLine(Map<String, String> properties, M3uHeaders headers, @Nullable Drm drm, boolean invalidLicenseUrl) {
+    }
+
+    public record M3uHeaders(Map<String, String> common, Map<String, String> manifest, Map<String, String> stream, Map<String, String> inline) {
+
+        private boolean isEmpty() {
+            return common.isEmpty() && manifest.isEmpty() && stream.isEmpty() && inline.isEmpty();
+        }
+
+        private boolean hasScopedHeaders() {
+            return !manifest.isEmpty() || !stream.isEmpty();
+        }
+
+        private Map<String, String> resolve(Map<String, String> defaults, Map<String, String> scoped) {
+            Map<String, String> headers = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+            headers.putAll(defaults);
+            headers.putAll(common);
+            headers.putAll(scoped);
+            headers.putAll(inline);
+            return headers;
+        }
+    }
+
     public String getNumber() {
         return TextUtils.isEmpty(number) ? "" : number;
     }
@@ -295,7 +348,8 @@ public class Channel {
     }
 
     public Drm getDrm() {
-        return drm;
+        M3uLine line = getM3uLine();
+        return line == null ? drm : line.drm();
     }
 
     public void setDrm(Drm drm) {
@@ -415,6 +469,7 @@ public class Channel {
                 break;
             }
         }
+        return -1;
     }
 
     private int safeIndex() {
@@ -458,6 +513,10 @@ public class Channel {
         return (getLineDrm() != null) ? url : url.split("\\$")[0];
     }
 
+    public String getLineUrl() {
+        return getUrls().isEmpty() ? "" : getUrls().get(getIndex());
+    }
+
     public boolean isOnly() {
         return getUrls().size() == 1;
     }
@@ -482,6 +541,10 @@ public class Channel {
     }
 
     public String getLine() {
+        return getLine(getIndex());
+    }
+
+    public String getLine(int position) {
         if (getUrls().size() <= 1) return "";
         String url = getUrls().get(safeIndex());
         String[] sp = url == null ? new String[0] : url.split("\\$");
@@ -510,7 +573,27 @@ public class Channel {
         if (live.getLogo().contains("{") && !getLogo().startsWith("http")) setLogo(live.getLogo().replace("{id}", getTvgId()).replace("{name}", getTvgName()).replace("{logo}", getLogo()));
     }
 
+    public void applyPlaybackDefaults(Live live) {
+        if (!live.getUa().isEmpty() && getUa().isEmpty()) setUa(live.getUa());
+        if (!live.getClick().isEmpty() && getClick().isEmpty()) setClick(live.getClick());
+        if (!live.getHeader().isEmpty() && getHeader().isEmpty()) setHeader(live.getHeader());
+        if (!live.getOrigin().isEmpty() && getOrigin().isEmpty()) setOrigin(live.getOrigin());
+        if (!live.getCatchup().isEmpty() && getCatchup().isEmpty()) setCatchup(Catchup.decide(getCatchup(), live.getCatchup()));
+        if (!live.getReferer().isEmpty() && getReferer().isEmpty()) setReferer(live.getReferer());
+    }
+
     public Map<String, String> getHeaders() {
+        M3uLine line = getM3uLine();
+        return line == null ? getDefaultHeaders() : line.headers().resolve(getDefaultHeaders(), line.headers().stream());
+    }
+
+    @Nullable
+    public Map<String, String> getManifestHeaders() {
+        M3uLine line = getM3uLine();
+        return line == null || !line.headers().hasScopedHeaders() ? null : line.headers().resolve(getDefaultHeaders(), line.headers().manifest());
+    }
+
+    private Map<String, String> getDefaultHeaders() {
         Map<String, String> headers = new HashMap<>(getHeader());
         if (!getUa().isEmpty()) headers.put(HttpHeaders.USER_AGENT, getUa());
         if (!getOrigin().isEmpty()) headers.put(HttpHeaders.ORIGIN, getOrigin());
@@ -519,6 +602,8 @@ public class Channel {
     }
 
     public Channel copy(Channel item) {
+        m3uKey = item.m3uKey;
+        legacyFavorite = item.legacyFavorite;
         setCatchup(item.getCatchup());
         timeshift = item.timeshift;
         setReferer(item.getReferer());
@@ -537,7 +622,7 @@ public class Channel {
         lineFormats = item.lineFormats == null ? null : new ArrayList<>(item.lineFormats);
         lineDrms = item.lineDrms == null ? null : new ArrayList<>(item.lineDrms);
         setDataList(item.getDataList());
-        setDrm(item.getDrm());
+        setDrm(item.drm);
         epg = item.getEpg();
         epgFromLive = item.epgFromLive;
         auth = item.auth;
@@ -553,6 +638,7 @@ public class Channel {
     }
 
     public Result result() {
+        if (hasInvalidM3uLicenseUrl()) return Result.error(ResUtil.getString(R.string.error_live_license_url));
         Result result = new Result();
         result.setTimeshift(timeshift);
         result.setDrm(getLineDrm());
@@ -561,7 +647,21 @@ public class Channel {
         result.setParse(getParse());
         result.setFormat(getLineFormat());
         result.setHeader(getHeaders());
+        result.setManifestHeaders(getManifestHeaders());
+        result.setHlsSampleAesConfig(getHlsSampleAesConfig());
         return result;
+    }
+
+    private boolean hasInvalidM3uLicenseUrl() {
+        M3uLine line = getM3uLine();
+        return line != null && line.invalidLicenseUrl();
+    }
+
+    @Nullable
+    private HlsSampleAesConfig getHlsSampleAesConfig() {
+        Map<String, String> options = getM3uProperties(getIndex());
+        if (options.isEmpty()) return null;
+        return new HlsSampleAesConfig(Util.getBytesFromHexString(options.get(SAMPLE_AES_KEY)), Util.getBytesFromHexString(options.get(SAMPLE_AES_IV)));
     }
 
     public Channel trans() {
@@ -570,10 +670,33 @@ public class Channel {
         return this;
     }
 
+    public boolean hasM3uKey() {
+        return m3uKey != null;
+    }
+
+    public String getSelectionKey() {
+        return hasM3uKey() ? m3uKey : getName();
+    }
+
+    public void setM3uKey(String key, boolean legacyFavorite) {
+        m3uKey = key;
+        this.legacyFavorite = legacyFavorite;
+    }
+
+    public boolean isFavorite(Predicate<String> exists) {
+        return exists.test(getSelectionKey()) || legacyFavorite && exists.test(getName());
+    }
+
+    @Nullable
+    public String getLegacyFavoriteKey() {
+        return legacyFavorite ? getName() : null;
+    }
+
     @Override
     public boolean equals(@Nullable Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof Channel it)) return false;
+        if (hasM3uKey() || it.hasM3uKey()) return Objects.equals(m3uKey, it.m3uKey);
         String name1 = getName(), name2 = it.getName();
         String number1 = getNumber(), number2 = it.getNumber();
         if (!name1.isEmpty() && !name2.isEmpty()) return Objects.equals(name1, name2);
@@ -583,6 +706,7 @@ public class Channel {
 
     @Override
     public int hashCode() {
+        if (hasM3uKey()) return m3uKey.hashCode();
         String name = getName(), number = getNumber();
         if (!name.isEmpty()) return Objects.hash(name);
         if (!number.isEmpty()) return Objects.hash(number);

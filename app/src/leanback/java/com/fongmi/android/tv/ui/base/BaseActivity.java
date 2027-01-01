@@ -19,6 +19,7 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.setting.CustomSetting;
 import com.fongmi.android.tv.ui.custom.CustomWallView;
 import com.fongmi.android.tv.utils.Util;
+import com.github.catvod.net.OkHttp;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -27,6 +28,15 @@ import org.greenrobot.eventbus.ThreadMode;
 import me.jessyan.autosize.AutoSizeCompat;
 
 public abstract class BaseActivity extends AppCompatActivity {
+
+    private static volatile int activityCount;
+    private static boolean releasePending;
+
+    private ThemePalette accent;
+
+    public static boolean isRunning() {
+        return activityCount > 0;
+    }
 
     protected abstract ViewBinding getBinding();
 
@@ -47,6 +57,12 @@ public abstract class BaseActivity extends AppCompatActivity {
         Util.hideSystemUI(this);
         setBackCallback();
         initEvent();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (accent != TvAccent.get()) recreate();
     }
 
     @Override
@@ -141,5 +157,18 @@ public abstract class BaseActivity extends AppCompatActivity {
     protected void onDestroy() {
         EventBus.getDefault().unregister(this);
         super.onDestroy();
+        if (--activityCount == 0 && releasePending && !isChangingConfigurations()) releaseResources();
+    }
+
+    public static void releaseResources() {
+        releasePending = isRunning();
+        if (releasePending || PlaybackService.isRunning()) return;
+        DLNARendererService.stop(App.get());
+        LiveConfig.get().clear();
+        VodConfig.get().destroy();
+        OkHttp.get().clear();
+        Source.get().exit();
+        Server.get().stop();
+        NodeRuntime.get().releaseIfUnused();
     }
 }

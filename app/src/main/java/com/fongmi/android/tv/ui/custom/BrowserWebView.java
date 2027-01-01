@@ -281,8 +281,15 @@ public final class BrowserWebView extends WebView {
         reportPlaying(false);
     }
 
+    public void setVideoLoopSuppressed(boolean suppressed) {
+        if (released || !playbackActive || videoLoopSuppressed == suppressed) return;
+        videoLoopSuppressed = suppressed;
+        evaluateJavascript(suppressed ? BrowserScripts.VIDEO_LOOP_SUPPRESSED : BrowserScripts.VIDEO_LOOP_RESTORED, null);
+    }
+
     public void stopPlayback() {
         if (released || !playbackActive) return;
+        setVideoLoopSuppressed(false);
         hideCustomView();
         setVisibility(View.INVISIBLE);
         clearPlaybackRequest();
@@ -417,6 +424,7 @@ public final class BrowserWebView extends WebView {
     private void clearPlaybackRequest() {
         playbackActive = false;
         awaitingPlaybackStart = false;
+        videoLoopSuppressed = false;
         previousPlaybackUrl = null;
         requestedPlaybackUrl = null;
     }

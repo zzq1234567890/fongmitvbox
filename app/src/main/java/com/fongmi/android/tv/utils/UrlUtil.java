@@ -28,9 +28,22 @@ public class UrlUtil {
 
     public static String toLocalUrl(Uri uri) {
         String path = uri.getPath();
+        if (!ContentResolver.SCHEME_FILE.equalsIgnoreCase(uri.getScheme()) || TextUtils.isEmpty(path)) return uri.toString();
         String root = Path.rootPath();
-        if (!ContentResolver.SCHEME_FILE.equalsIgnoreCase(uri.getScheme()) || TextUtils.isEmpty(path) || !path.startsWith(root + File.separator)) return uri.toString();
-        return "file://" + path.substring(root.length() + 1);
+        return "file://" + (path.startsWith(root + File.separator) ? path.substring(root.length() + 1) : path);
+    }
+
+    public static String getProxyPrefix() {
+        return Proxy.getUrl(true) + "?";
+    }
+
+    public static String resolveProxy(String url) {
+        return url.startsWith("proxy://") ? getProxyPrefix() + url.substring(8) : url;
+    }
+
+    @Nullable
+    public static Uri resolveProxy(@Nullable Uri uri) {
+        return uri != null && "proxy".equals(uri.getScheme()) ? Uri.parse(resolveProxy(uri.toString())) : uri;
     }
 
     public static String getProxyPrefix() {

@@ -138,6 +138,7 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
     public boolean releaseBinding(NavigationCallback owner) {
         if (navigation != null && navigation.owner() == owner) setNavigationCallback(null, null);
         if (!ownsBinding(owner)) return false;
+        binding.timer.reset();
         binding = null;
         return true;
     }
@@ -357,6 +358,7 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
     @Override
     public void onDestroy() {
         running = false;
+        if (binding != null) binding.timer.reset();
         liveMetadata.cancel();
         cancelNavigation();
         library.release();
@@ -421,6 +423,7 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
     public void shutdown() {
         if (!running) return;
         running = false;
+        if (binding != null) binding.timer.reset();
         stopAndClear();
         stopSelf();
     }
@@ -743,6 +746,12 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
         }
 
         @Override
+        protected ListenableFuture<?> handleSetRepeatMode(@Player.RepeatMode int repeatMode) {
+            player.setRepeatMode(repeatMode);
+            return Futures.immediateVoidFuture();
+        }
+
+        @Override
         protected ListenableFuture<?> handleSetMediaItems(List<MediaItem> items, int startIndex, long startPositionMs) {
             setBrowseItems(items, startIndex, startPositionMs);
             return Futures.immediateVoidFuture();
@@ -858,6 +867,11 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
     @Override
     public void onPreloadTransition(Object tag, long oldPositionMs, long oldDurationMs) {
         playerCallbacks.forEach(callback -> callback.onPreloadTransition(tag, oldPositionMs, oldDurationMs));
+    }
+
+    @Override
+    public void onPlaybackRestarting() {
+        playerCallbacks.forEach(PlayerCallback::onPlaybackRestarting);
     }
 
     @Override
@@ -1040,6 +1054,9 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
         }
 
         default void onPreloadTransition(Object tag, long oldPositionMs, long oldDurationMs) {
+        }
+
+        default void onPlaybackRestarting() {
         }
 
         default void onPrepare() {

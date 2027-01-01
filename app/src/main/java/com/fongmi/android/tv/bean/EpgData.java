@@ -100,9 +100,10 @@ public class EpgData {
     }
 
     public String format() {
-        if (getTitle().isEmpty()) return "";
-        if (getStart().isEmpty() && getEnd().isEmpty()) return getTitle();
-        return getTime() + "  " + getTitle();
+        String title = getTitle();
+        if (title.isEmpty()) return title;
+        String range = getClockRange();
+        return range.isEmpty() ? title : range + "  " + title;
     }
 
     public String getTime() {
@@ -139,6 +140,7 @@ public class EpgData {
         }
         if (time.length() == 16 || time.length() == 19) return time;
         try {
+            if (time.length() == 16 || time.length() == 19) return Formatters.parseEpgDateTime(time).format(Formatters.TIME);
             return LocalTime.parse(time).format(Formatters.TIME);
         } catch (DateTimeParseException e) {
             return time;

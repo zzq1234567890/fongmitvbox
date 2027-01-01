@@ -40,6 +40,19 @@ public abstract class BaseBottomSheetDialog extends BottomSheetDialogFragment {
 
     protected abstract ViewBinding getBinding(@NonNull LayoutInflater inflater, @Nullable ViewGroup container);
 
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (!hasDialogContent()) {
+            setShowsDialog(false);
+            dismissAllowingStateLoss();
+        }
+    }
+
+    protected boolean hasDialogContent() {
+        return true;
+    }
+
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
@@ -54,10 +67,44 @@ public abstract class BaseBottomSheetDialog extends BottomSheetDialogFragment {
         return dialog;
     }
 
+    protected boolean followsPlaybackTheme() {
+        return false;
+    }
+
+    protected boolean updatesSheetPresentation() {
+        return false;
+    }
+
+    final void refreshSheetAppearance() {
+        appearance.schedule();
+    }
+
+    protected final boolean isRebuildingSheet() {
+        return appearance.isRebuilding();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        appearance.schedule();
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration config) {
+        super.onConfigurationChanged(config);
+        appearance.schedule();
+    }
+
+    private BottomSheetDialog createBottomSheet(Context context, Bundle savedInstanceState) {
+        int theme = usesFullscreenInsets ? R.style.ThemeOverlay_FullscreenBottomSheetDialog : getTheme();
+        if (Util.isMobile()) return new MobileBottomSheetDialog(context, theme);
+        return (BottomSheetDialog) super.onCreateDialog(savedInstanceState);
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        return getBinding(inflater, container).getRoot();
+        return getShowsDialog() ? getBinding(inflater, container).getRoot() : null;
     }
 
     @Override
@@ -164,6 +211,7 @@ public abstract class BaseBottomSheetDialog extends BottomSheetDialogFragment {
 
     @Override
     public void onDestroyView() {
+        appearance.cancel();
         backCallback.setEnabled(false);
         super.onDestroyView();
     }

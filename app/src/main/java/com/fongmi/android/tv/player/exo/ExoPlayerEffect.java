@@ -102,7 +102,6 @@ public final class ExoPlayerEffect implements PlayerEffect {
 
     public void clearAudioEffect() {
         audioEffectController.release();
-        audioEffectFailed = false;
     }
 
     @Override
@@ -141,6 +140,6 @@ public final class ExoPlayerEffect implements PlayerEffect {
     private void applyAudioConfig(int channelCount) {
         if (channelCount == Format.NO_VALUE) return;
         AudioEffectParameters config = getAudioConfig(channelCount);
-        audioEffectFailed = !audioEffectController.apply(player, config);
+        audioEffectController.apply(player, config);
     }
 }

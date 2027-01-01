@@ -43,6 +43,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
     private final long time;
 
     private volatile Activity activity;
+    private int startedActivities;
     private Hook hook;
 
     public App() {
@@ -71,6 +72,10 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
     public static Activity activity() {
         return get().activity;
+    }
+
+    static boolean isForeground() {
+        return get().startedActivities > 0;
     }
 
     public static void post(Runnable runnable) {
@@ -193,9 +198,14 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
     @Override
     public void onActivityStarted(@NonNull Activity activity) {
+        if (startedActivities++ == 0 && isMainProcess()) {
+            WebDavSync.onForeground();
+            KeepUpdater.onForeground();
+        }
     }
 
     @Override
     public void onActivityStopped(@NonNull Activity activity) {
+        if (--startedActivities == 0 && isMainProcess()) WebDavSync.onBackground();
     }
 }

@@ -81,6 +81,10 @@ public class ImgUtil {
         load(text, url, view, true);
     }
 
+    public static void clear(ImageView view) {
+        Glide.with(view.getContext().getApplicationContext()).clear(view);
+    }
+
     public static void load(String text, String url, ImageView view, boolean vod) {
         if (view == null) return;
         view.setScaleType(vod ? CENTER_CROP : FIT_CENTER);

@@ -228,6 +228,10 @@ public class Result implements Parcelable {
         this.types = types;
     }
 
+    public boolean hasHomeContent() {
+        return types != null || list != null;
+    }
+
     public List<Vod> getList() {
         return list == null ? Collections.emptyList() : list;
     }
@@ -310,6 +314,24 @@ public class Result implements Parcelable {
 
     public Map<String, String> getHeader() {
         return header == null ? new HashMap<>() : header;
+    }
+
+    @Nullable
+    public Map<String, String> getManifestHeaders() {
+        return manifestHeaders;
+    }
+
+    public void setManifestHeaders(@Nullable Map<String, String> headers) {
+        manifestHeaders = headers;
+    }
+
+    @Nullable
+    public HlsSampleAesConfig getHlsSampleAesConfig() {
+        return hlsSampleAesConfig;
+    }
+
+    public void setHlsSampleAesConfig(@Nullable HlsSampleAesConfig configuration) {
+        hlsSampleAesConfig = configuration;
     }
 
     public Auth.Context getAuth() {

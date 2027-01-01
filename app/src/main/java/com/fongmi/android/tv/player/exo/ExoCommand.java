@@ -3,12 +3,13 @@ package com.fongmi.android.tv.player.exo;
 import android.view.View;
 
 import androidx.media3.common.C;
-import androidx.media3.common.MediaChapter;
+import androidx.media3.common.ChapterNavigation;
 import androidx.media3.common.Player;
 import androidx.media3.common.SeekPosition;
 import androidx.media3.common.VideoTransform;
 import androidx.media3.common.text.SubtitleOffsets;
 import androidx.media3.common.util.TrackSelectionUtil;
+import androidx.media3.common.util.Util;
 import androidx.media3.ui.PlayerView;
 
 import com.fongmi.android.tv.player.PlayerManager;
@@ -85,7 +86,7 @@ public final class ExoCommand {
                 manager.setRepeatOne(repeat);
             }
             case "chapter" -> {
-                return executeChapter(manager, player, parsed);
+                return executeChapter(player, parsed);
             }
             case "aid", "audio" -> {
                 return executeAudioTrack(player, parsed);

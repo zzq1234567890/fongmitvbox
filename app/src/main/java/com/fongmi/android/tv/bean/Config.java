@@ -11,12 +11,11 @@ import androidx.room.PrimaryKey;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.db.AppDatabase;
+import com.fongmi.android.tv.db.BackupSync;
+import com.fongmi.android.tv.db.WebDavSync;
 import com.github.catvod.utils.Prefers;
 import com.google.gson.annotations.SerializedName;
-import com.google.gson.reflect.TypeToken;
 
-import java.lang.reflect.Type;
-import java.util.Collections;
 import java.util.List;
 
 @Entity(indices = @Index(value = {"url", "type"}, unique = true))
@@ -75,10 +74,6 @@ public class Config {
 
     public static List<Config> getAll(int type) {
         return AppDatabase.get().getConfigDao().findByType(type);
-    }
-
-    public static List<Config> findUrls() {
-        return AppDatabase.get().getConfigDao().findUrlByType(0);
     }
 
     public static void delete(String url) {
@@ -280,9 +275,17 @@ public class Config {
     }
 
     public void delete() {
-        AppDatabase.get().getConfigDao().delete(getUrl(), getType());
-        History.delete(getId());
-        Keep.delete(getId());
+        AppDatabase db = AppDatabase.get();
+        int changed = db.runInTransaction(() -> {
+            int items = 0;
+            if (RecordDeletion.rememberHistory(db, id, db.getHistoryDao().find(id))) items |= BackupSync.HISTORY;
+            if (RecordDeletion.rememberKeep(db, db.getKeepDao().getVod(id))) items |= BackupSync.KEEP;
+            db.getConfigDao().delete(getUrl(), type);
+            db.getHistoryDao().delete(id);
+            db.getKeepDao().delete(id);
+            return items;
+        });
+        if (changed != 0) WebDavSync.onLocalChange(changed);
     }
 
     @NonNull

@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
@@ -39,9 +38,13 @@
 
             <include
                 android:id="@+id/mpv"
-                layout="@layout/item_module"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                style="@style/IncludeRowLayout"
+                layout="@layout/item_module" />
+
+            <include
+                android:id="@+id/ocr"
+                style="@style/IncludeRowLayout.Spaced"
+                layout="@layout/item_module" />
 
             <include
                 android:id="@+id/ocr"
@@ -52,10 +55,13 @@
 
             <include
                 android:id="@+id/bdj"
-                layout="@layout/item_module"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" />
+                style="@style/IncludeRowLayout.Spaced"
+                layout="@layout/item_module" />
+
+            <include
+                android:id="@+id/silero"
+                style="@style/IncludeRowLayout.Spaced"
+                layout="@layout/item_module" />
 
             <include
                 android:id="@+id/silero"
@@ -66,31 +72,28 @@
 
             <include
                 android:id="@+id/python"
-                layout="@layout/item_module"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" />
+                style="@style/IncludeRowLayout.Spaced"
+                layout="@layout/item_module" />
 
             <include
                 android:id="@+id/nodejs"
-                layout="@layout/item_module"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" />
+                style="@style/IncludeRowLayout.Spaced"
+                layout="@layout/item_module" />
 
             <include
                 android:id="@+id/quickjs"
-                layout="@layout/item_module"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" />
+                style="@style/IncludeRowLayout.Spaced"
+                layout="@layout/item_module" />
 
             <include
                 android:id="@+id/thunder"
-                layout="@layout/item_module"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" />
+                style="@style/IncludeRowLayout.Spaced"
+                layout="@layout/item_module" />
+
+            <include
+                android:id="@+id/newpipe"
+                style="@style/IncludeRowLayout.Spaced"
+                layout="@layout/item_module" />
 
             <include
                 android:id="@+id/newpipe"

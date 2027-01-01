@@ -46,6 +46,7 @@ import androidx.media3.exoplayer.text.SubtitleTrackInfo.LiveOutput;
 import androidx.media3.transformer.AudioClipReader;
 import androidx.media3.ui.PlayerView;
 import androidx.media3.ui.danmaku.DanmakuConfig;
+import androidx.media3.ui.libass.LibassPlayerViewController.SubtitleDragTarget;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.Constant;
@@ -88,6 +89,7 @@ import com.fongmi.android.tv.server.LogSession;
 import com.fongmi.android.tv.setting.AudioTranslationSetting;
 import com.fongmi.android.tv.setting.DanmakuSetting;
 import com.fongmi.android.tv.setting.OutputSetting;
+import com.fongmi.android.tv.setting.OutputSetting.Anime4kMode;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.PreloadSetting;
 import com.fongmi.android.tv.setting.SpeedSetting;
@@ -340,8 +342,19 @@ public class PlayerManager implements ParseCallback {
     }
 
     @Nullable
+    public ExoPlayer getExoPlayer() {
+        return engine instanceof ExoPlayerEngine exo ? exo.getExoPlayer() : null;
+    }
+
+    @Nullable
+    public SubtitleDragTarget getSubtitleDragTarget(PlayerView view, float x, float y, float reach) {
+        return engine instanceof ExoPlayerEngine exo ? exo.getSubtitleDragTarget(view, x, y, reach) : null;
+    }
+
+    @Nullable
     public Player getVideoSettingEventSource() {
-        return engine instanceof ExoPlayerEngine exo ? exo.getExoPlayer() : player;
+        ExoPlayer exo = getExoPlayer();
+        return exo == null ? player : exo;
     }
 
     @Nullable
@@ -420,6 +433,7 @@ public class PlayerManager implements ParseCallback {
         trackSelectionRestorer.clear();
         initTrack = false;
         this.player = player;
+        if (suppressedRepeatMode != null) player.setRepeatMode(Player.REPEAT_MODE_OFF);
         callback.onPlayerRebuild(player);
     }
 
@@ -720,6 +734,16 @@ public class PlayerManager implements ParseCallback {
         return engine instanceof MpvPlayerEngine mpv && mpv.getPlayer() == source ? mpv.getPendingVideoOutput(option) : null;
     }
 
+    public ListenableFuture<Void> setMpvAnime4k(@Nullable Player source, Anime4kMode mode) {
+        if (isReleased() || !(engine instanceof MpvPlayerEngine mpv) || mpv.getPlayer() != source) return Futures.immediateCancelledFuture();
+        return mpv.setAnime4k(mode);
+    }
+
+    @Nullable
+    public ListenableFuture<Void> getMpvAnime4kChange(@Nullable Player source) {
+        return engine instanceof MpvPlayerEngine mpv && mpv.getPlayer() == source ? mpv.getAnime4kChange() : null;
+    }
+
     public ListenableFuture<Void> setAudioPassThrough(@Nullable Player source, boolean enabled) {
         if (isReleased() || player != source) return Futures.immediateCancelledFuture();
         return Futures.transform(engine.setAudioPassThrough(enabled), result -> {
@@ -795,6 +819,10 @@ public class PlayerManager implements ParseCallback {
 
     public boolean isEndingManaged() {
         return engine != null && engine.isEndingManaged();
+    }
+
+    public void setEndingPreview(boolean preview) {
+        if (spec != null && engine != null) engine.setCurrentEnding(preview ? 0 : spec.getEnding());
     }
 
     public String getDurationTime() {
@@ -2225,11 +2253,27 @@ public class PlayerManager implements ParseCallback {
     }
 
     public boolean isRepeatOne() {
-        return player.getRepeatMode() == Player.REPEAT_MODE_ONE;
+        return (suppressedRepeatMode == null ? player.getRepeatMode() : suppressedRepeatMode) == Player.REPEAT_MODE_ONE;
     }
 
     public void setRepeatOne(boolean repeat) {
-        player.setRepeatMode(repeat ? Player.REPEAT_MODE_ONE : Player.REPEAT_MODE_OFF);
+        setRepeatMode(repeat ? Player.REPEAT_MODE_ONE : Player.REPEAT_MODE_OFF);
+    }
+
+    public void setRepeatMode(@Player.RepeatMode int repeatMode) {
+        if (suppressedRepeatMode != null) suppressedRepeatMode = repeatMode;
+        else player.setRepeatMode(repeatMode);
+    }
+
+    public void setEpisodeRepeatSuppressed(boolean suppressed) {
+        if (suppressed && suppressedRepeatMode == null) {
+            suppressedRepeatMode = player.getRepeatMode();
+            player.setRepeatMode(Player.REPEAT_MODE_OFF);
+        } else if (!suppressed && suppressedRepeatMode != null) {
+            int repeatMode = suppressedRepeatMode;
+            suppressedRepeatMode = null;
+            player.setRepeatMode(repeatMode);
+        }
     }
 
     public void replay(long positionMs) {
@@ -2631,7 +2675,17 @@ public class PlayerManager implements ParseCallback {
         }
         mpvDrmFailedItem = null;
         if (PlayerEngineFactory.matches(engine, spec)) return;
-        replaceEngine(PlayerEngineFactory.create(spec, listener));
+        replaceEngine(PlayerEngineFactory.create(spec, listener, deinterlacingEnabled));
+    }
+
+    private boolean isMpvDrmFailedSource(PlaySpec spec) {
+        if (mpvDrmFailedItem == null) return false;
+        MediaItem item = MediaItemFactory.from(spec);
+        MediaItem.LocalConfiguration source = item.localConfiguration;
+        MediaItem.LocalConfiguration failed = mpvDrmFailedItem.localConfiguration;
+        if (source == null || failed == null) return false;
+        if (!source.uri.equals(failed.uri) || source.tag != failed.tag || !Objects.equals(source.mimeType, failed.mimeType)) return false;
+        return Objects.equals(source.drmConfiguration, failed.drmConfiguration) && PlaybackRequestHeaders.from(item).equals(PlaybackRequestHeaders.from(mpvDrmFailedItem));
     }
 
     private boolean isMpvDrmFailedSource(PlaySpec spec) {
@@ -3270,6 +3324,9 @@ public class PlayerManager implements ParseCallback {
         }
 
         default void onPreloadTransition(Object tag, long oldPositionMs, long oldDurationMs) {
+        }
+
+        default void onPlaybackRestarting() {
         }
 
         void onPrepare();

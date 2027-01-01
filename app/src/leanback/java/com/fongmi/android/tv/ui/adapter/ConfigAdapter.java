@@ -8,6 +8,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.config.WallConfig;
@@ -56,7 +57,7 @@ public class ConfigAdapter extends RecyclerView.Adapter<ConfigAdapter.ViewHolder
 
     public int remove(Config item) {
         int position = mItems.indexOf(item);
-        if (position == -1) return -1;
+        if (position == RecyclerView.NO_POSITION) return RecyclerView.NO_POSITION;
         item.delete();
         mItems.remove(position);
         notifyItemRemoved(position);

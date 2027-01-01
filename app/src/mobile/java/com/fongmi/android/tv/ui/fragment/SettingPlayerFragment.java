@@ -16,6 +16,7 @@ import com.fongmi.android.tv.player.mpv.MpvUtil;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.activity.HomeActivity;
+import com.fongmi.android.tv.ui.activity.HomePage;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.BufferDialog;
 import com.fongmi.android.tv.ui.dialog.MpvConfDialog;
@@ -27,7 +28,6 @@ public class SettingPlayerFragment extends BaseFragment implements UaListener, B
 
     private FragmentSettingPlayerBinding mBinding;
     private String[] background;
-    private String[] engine;
 
     public static SettingPlayerFragment newInstance() {
         return new SettingPlayerFragment();
@@ -39,7 +39,8 @@ public class SettingPlayerFragment extends BaseFragment implements UaListener, B
     }
 
     @Override
-    protected void initView() {
+    public void onResume() {
+        super.onResume();
         setVisible();
         updateEngine();
         mBinding.nativeLiveText.setText(Setting.getSwitch(PlayerSetting.isNativeLive()));
@@ -95,8 +96,7 @@ public class SettingPlayerFragment extends BaseFragment implements UaListener, B
     }
 
     private void updateEngine() {
-        engine = ResUtil.getStringArray(R.array.select_engine);
-        mBinding.engineText.setText(engine[PlayerSetting.getEngine()]);
+        mBinding.engineText.setText(ResUtil.getStringArray(R.array.select_engine)[PlayerSetting.getEngine()]);
     }
 
     private void onBuffer(View view) {
@@ -152,7 +152,8 @@ public class SettingPlayerFragment extends BaseFragment implements UaListener, B
     }
 
     @Override
-    public void onHiddenChanged(boolean hidden) {
-        if (!hidden) initView();
+    public void onDestroyView() {
+        mBinding = null;
+        super.onDestroyView();
     }
 }

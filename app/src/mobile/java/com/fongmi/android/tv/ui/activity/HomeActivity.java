@@ -3,12 +3,12 @@ package com.fongmi.android.tv.ui.activity;
 import android.app.PendingIntent;
 import android.app.SearchManager;
 import android.content.Intent;
-import android.content.res.Configuration;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.text.TextUtils;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.RelativeLayout;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.pm.ShortcutInfoCompat;
@@ -16,10 +16,14 @@ import androidx.core.content.pm.ShortcutManagerCompat;
 import androidx.core.graphics.drawable.IconCompat;
 import androidx.core.splashscreen.SplashScreen;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.KeepJobService;
+import com.fongmi.android.tv.KeepNotification;
+import com.fongmi.android.tv.KeepUpdater;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.Updater;
 import com.fongmi.android.tv.api.config.LiveConfig;
@@ -29,6 +33,8 @@ import com.fongmi.android.tv.api.node.NodeRuntime;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.databinding.ActivityHomeBinding;
 import com.fongmi.android.tv.db.BackupManager;
+import com.fongmi.android.tv.db.WebDavSync;
+import com.fongmi.android.tv.event.CastEvent;
 import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.event.ServerEvent;
@@ -54,6 +60,7 @@ import com.fongmi.android.tv.ui.fragment.SubtitleServicesFragment;
 import com.fongmi.android.tv.ui.fragment.VodFragment;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PermissionUtil;
+import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Util;
 import com.github.catvod.net.OkHttp;
 import com.google.android.material.navigation.NavigationBarView;
@@ -61,24 +68,31 @@ import com.google.android.material.navigation.NavigationBarView;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
+import java.util.EnumSet;
+
 public class HomeActivity extends BaseActivity implements NavigationBarView.OnItemSelectedListener {
 
     private static final String STATE_ACTION_HANDLED = "action_handled";
+    private static final String STATE_NAVIGATION_VISIBLE = "navigation_visible";
     private static volatile int instanceCount;
 
     public static boolean isRunning() {
         return instanceCount > 0;
     }
 
-    private FragmentStateManager mManager;
+    private final EnumSet<ConfigEvent.Type> pendingConfig = EnumSet.noneOf(ConfigEvent.Type.class);
     private ActivityHomeBinding mBinding;
     private Intent pendingAction;
+    private CastState mCastState;
     private boolean actionReady;
-    private int orientation;
+    private boolean autoOpenLive;
+    private boolean navigationWasVisible;
 
     @Override
     protected ViewBinding getBinding() {
-        return mBinding = ActivityHomeBinding.inflate(getLayoutInflater());
+        mBinding = ActivityHomeBinding.inflate(getLayoutInflater());
+        restoreNavigation();
+        return mBinding;
     }
 
     @Override
@@ -101,6 +115,8 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         instanceCount++;
+        autoOpenLive = savedInstanceState == null;
+        navigationWasVisible = savedInstanceState != null && savedInstanceState.getBoolean(STATE_NAVIGATION_VISIBLE);
         SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
     }
@@ -108,17 +124,15 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     @Override
     protected void initView(Bundle savedInstanceState) {
         if (savedInstanceState == null || !savedInstanceState.getBoolean(STATE_ACTION_HANDLED)) pendingAction = getIntent();
-        new ViewModelProvider(this).get(SiteViewModel.class).getAction().observe(this, result -> WebActivity.handleAction(this, result));
-        orientation = getResources().getConfiguration().orientation;
+        ViewModelProvider provider = new ViewModelProvider(this);
+        mCastState = provider.get(CastState.class);
+        provider.get(SiteViewModel.class).getAction().observe(this, result -> WebActivity.handleAction(this, result));
         mBinding.navigation.setOnItemSelectedListener(this);
-        initFragment(savedInstanceState);
+        mBinding.rail.setOnItemSelectedListener(this);
+        if (getSupportFragmentManager().getPrimaryNavigationFragment() == null) change(HomePage.VOD);
+        mBinding.getRoot().addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> layoutNavigation(right - left, bottom - top));
         Updater.get().start(this, false);
         checkPermission();
-    }
-
-    @Override
-    protected void initEvent() {
-        mBinding.navigation.findViewById(R.id.live).setOnLongClickListener(this::addShortcut);
     }
 
     private void checkAction(Intent intent) {
@@ -174,17 +188,25 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     }
 
     private void checkPermission() {
-        PermissionUtil.requestLocalNetwork(this, this::onNetworkPermissionResult);
+        boolean requestingNetwork = !PermissionUtil.hasLocalNetwork(this);
+        PermissionUtil.requestLocalNetwork(this, granted -> onNetworkPermissionResult(granted, requestingNetwork));
     }
 
-    private void onNetworkPermissionResult(boolean allGranted) {
+    private void onNetworkPermissionResult(boolean allGranted, boolean requestingNetwork) {
         PermissionUtil.requestNotify(this);
+        if (allGranted && requestingNetwork) WebDavSync.onForeground();
         initConfig();
     }
 
     private void initConfig() {
-        VodConfig.get().init().load(getCallback());
-        LiveConfig.get().init().load();
+        KeepUpdater.cancelBackground();
+        VodConfig vod = VodConfig.get().init();
+        LiveConfig live = LiveConfig.get().init();
+        String url = LiveConfig.getUrl();
+        pendingConfig.add(ConfigEvent.Type.VOD);
+        if (!TextUtils.isEmpty(url) && !url.equals(VodConfig.getUrl())) pendingConfig.add(ConfigEvent.Type.LIVE);
+        live.load();
+        vod.load(getCallback());
         WallConfig.get().init();
     }
 
@@ -221,10 +243,45 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         });
     }
 
+    private void restoreNavigation() {
+        if (navigationWasVisible) setNavigation();
+        Fragment current = getSupportFragmentManager().getPrimaryNavigationFragment();
+        if (current == null || current instanceof VodFragment) return;
+        mBinding.navigation.getMenu().findItem(R.id.setting).setChecked(true);
+        mBinding.rail.getMenu().findItem(R.id.setting).setChecked(true);
+    }
+
     private void setNavigation() {
-        mBinding.navigation.getMenu().findItem(R.id.vod).setVisible(true);
-        mBinding.navigation.getMenu().findItem(R.id.setting).setVisible(true);
-        mBinding.navigation.getMenu().findItem(R.id.live).setVisible(LiveConfig.hasUrl());
+        boolean live = LiveConfig.hasUrl();
+        setNavigation(mBinding.navigation, live);
+        setNavigation(mBinding.rail, live);
+    }
+
+    private void setNavigation(NavigationBarView navigation, boolean live) {
+        navigation.getMenu().findItem(R.id.vod).setVisible(true);
+        navigation.getMenu().findItem(R.id.setting).setVisible(true);
+        navigation.getMenu().findItem(R.id.live).setVisible(live);
+        if (live) navigation.findViewById(R.id.live).setOnLongClickListener(this::addShortcut);
+    }
+
+    private NavigationBarView getNavigation() {
+        return isVisible(mBinding.rail) ? mBinding.rail : mBinding.navigation;
+    }
+
+    private void layoutNavigation(int width, int height) {
+        View root = mBinding.getRoot();
+        int availableWidth = width - root.getPaddingLeft() - root.getPaddingRight();
+        int availableHeight = height - root.getPaddingTop() - root.getPaddingBottom();
+        boolean side = availableWidth >= ResUtil.dp2px(this, 840) && availableHeight >= ResUtil.dp2px(this, 480);
+        if (side == isVisible(mBinding.rail)) return;
+        int selected = getNavigation().getSelectedItemId();
+        mBinding.rail.setVisibility(side ? View.VISIBLE : View.GONE);
+        mBinding.navigation.setVisibility(side ? View.GONE : View.VISIBLE);
+        if (selected != 0) getNavigation().getMenu().findItem(selected).setChecked(true);
+        RelativeLayout.LayoutParams params = (RelativeLayout.LayoutParams) mBinding.container.getLayoutParams();
+        params.addRule(RelativeLayout.END_OF, side ? R.id.rail : 0);
+        params.addRule(RelativeLayout.ABOVE, side ? 0 : R.id.navigation);
+        mBinding.container.setLayoutParams(params);
     }
 
     private boolean openLive() {
@@ -239,9 +296,10 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         return true;
     }
 
-    public void change(int position) {
-        if (position < 2) mBinding.navigation.setSelectedItemId(position == 0 ? R.id.vod : R.id.setting);
-        else mManager.change(position);
+    public void change(HomePage page) {
+        if (page == HomePage.VOD) getNavigation().setSelectedItemId(R.id.vod);
+        else if (page == HomePage.SETTING) getNavigation().setSelectedItemId(R.id.setting);
+        else page.show(getSupportFragmentManager());
     }
 
     public void showTranslationServices() {
@@ -254,22 +312,53 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onConfigEvent(ConfigEvent event) {
+        pendingConfig.remove(event.type());
         switch (event.type()) {
             case VOD:
                 RefreshEvent.home();
+                KeepJobService.schedule();
+                KeepUpdater.onForeground();
                 break;
             case COMMON:
                 setNavigation();
                 break;
             case BOOT:
-                LiveActivity.start(this);
+                openLiveOnStartup();
                 break;
         }
+    }
+
+    private void openLiveOnStartup() {
+        if (!autoOpenLive || isFinishing()) return;
+        if (KeepNotification.ACTION.equals(getIntent().getAction()) && (!actionReady || !pendingConfig.isEmpty())) return;
+        autoOpenLive = false;
+        LiveActivity.start(this);
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onRefreshEvent(RefreshEvent event) {
         if (event.getType() == RefreshEvent.Type.THEME) recreate();
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onCastEvent(CastEvent event) {
+        if (App.activity() != this) return;
+        mCastState.pending = event;
+        showPendingCast();
+    }
+
+    private void showPendingCast() {
+        if (mCastState.pending == null || App.activity() != this || getSupportFragmentManager().isStateSaved()) return;
+        if (!(getSupportFragmentManager().getPrimaryNavigationFragment() instanceof VodFragment)) return;
+        CastEvent event = mCastState.pending;
+        mCastState.pending = null;
+        ReceiveDialog.show(this, event);
+    }
+
+    @Override
+    protected void onPostResume() {
+        super.onPostResume();
+        showPendingCast();
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -280,34 +369,26 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
 
     @Override
     public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.setting) return mManager.change(1);
-        if (item.getItemId() == R.id.vod) return mManager.change(0);
+        if (item.getItemId() == R.id.setting) return HomePage.SETTING.show(getSupportFragmentManager());
+        if (item.getItemId() == R.id.vod) {
+            if (!HomePage.VOD.show(getSupportFragmentManager())) return false;
+            showPendingCast();
+            return true;
+        }
         if (item.getItemId() == R.id.live) return openLive();
         return false;
     }
 
     @Override
-    public void onConfigurationChanged(@NonNull Configuration newConfig) {
-        super.onConfigurationChanged(newConfig);
-        App.post(() -> checkOrientation(newConfig), 100);
-    }
-
-    @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         outState.putBoolean(STATE_ACTION_HANDLED, pendingAction == null);
+        outState.putBoolean(STATE_NAVIGATION_VISIBLE, getNavigation().getMenu().findItem(R.id.vod).isVisible());
         super.onSaveInstanceState(outState);
-    }
-
-    private void checkOrientation(Configuration newConfig) {
-        if (orientation != newConfig.orientation) {
-            orientation = newConfig.orientation;
-            RefreshEvent.home();
-        }
     }
 
     @Override
     protected void onBackInvoked() {
-        if (!mBinding.navigation.getMenu().findItem(R.id.vod).isVisible()) {
+        if (!getNavigation().getMenu().findItem(R.id.vod).isVisible()) {
             setNavigation();
         } else if (mManager.isVisible(3) || mManager.isVisible(4) || mManager.isVisible(5) || mManager.isVisible(7) || mManager.isVisible(8)) {
             change(2);
@@ -324,7 +405,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     @Override
     protected void onDestroy() {
         if (--instanceCount == 0 && !isChangingConfigurations()) {
-            BackupManager.backup();
+            BackupManager.backupAutomatically();
             releaseResources();
         }
         super.onDestroy();
@@ -338,5 +419,10 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         Source.get().exit();
         Server.get().stop();
         NodeRuntime.get().releaseIfUnused();
+    }
+
+    public static class CastState extends ViewModel {
+
+        private CastEvent pending;
     }
 }

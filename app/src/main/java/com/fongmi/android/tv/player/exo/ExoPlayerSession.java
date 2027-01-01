@@ -16,6 +16,7 @@ import androidx.media3.decoder.ffmpeg.FfmpegMotionInterpolationController;
 import androidx.media3.exoplayer.DecoderManager;
 import androidx.media3.exoplayer.DecoderMode;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.RenderersFactory;
 import androidx.media3.exoplayer.libass.LibassConfiguration;
 import androidx.media3.exoplayer.libass.LibassPlaybackSession;
 import androidx.media3.exoplayer.libass.LibassSubtitleController;
@@ -50,8 +51,6 @@ import com.google.common.base.Function;
 import com.google.common.base.Supplier;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
 
 final class ExoPlayerSession {
 
@@ -91,6 +90,7 @@ final class ExoPlayerSession {
     private boolean audioPassThrough;
     private @DolbyVisionOutputPolicy.Mode int dolbyVisionOutputPolicy;
     private final boolean decoderPrewarmingEnabled;
+    private final boolean vulkanEnabled;
     private final int initialMotionFps;
     private final ExoPlayer player;
     private final FfmpegMotionInterpolationController motionController;
@@ -98,7 +98,8 @@ final class ExoPlayerSession {
     ExoPlayerSession(AudioProcessor audioProcessor, PriorityTaskManager priorityTaskManager) {
         this.audioPassThrough = OutputSetting.isAudioPassThrough();
         this.dolbyVisionOutputPolicy = OutputSetting.getDolbyVisionOutputPolicy();
-        this.initialMotionFps = OutputSetting.getMotionFps();
+        this.vulkanEnabled = ExoUtil.isVulkanEnabled();
+        this.initialMotionFps = vulkanEnabled ? OutputSetting.getMotionFps() : 0;
         this.decoderPrewarmingEnabled = PreloadSetting.shouldPrewarmDecoder();
         DecoderMode audioMode = DecoderMode.fromCommonDecoderMode(PlayerSetting.getDecoderMode(PlayerSetting.ENGINE_EXO, C.TRACK_TYPE_AUDIO));
         DecoderMode videoMode = DecoderMode.fromCommonDecoderMode(PlayerSetting.getDecoderMode(PlayerSetting.ENGINE_EXO, C.TRACK_TYPE_VIDEO));

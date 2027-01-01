@@ -64,6 +64,7 @@ public class MpvPlayerEngine implements PlayerEngine, Player.Listener {
     private final MpvErrorMessageProvider provider;
     private final MpvPlayerEffect effect;
     private final MpvScriptSession scripts;
+    private final MpvAnime4k anime4k;
     private final MpvPlayer player;
     private final AudioSubtitleTranslation audioTranslation;
     // Upstream 5.9.8 tracks proxyUrl/preloadSeconds for rebuild
@@ -112,6 +113,7 @@ public class MpvPlayerEngine implements PlayerEngine, Player.Listener {
         // and reports NATIVE_CAPTURE_UNAVAILABLE instead of running.
         this.audioTranslation = new AudioSubtitleTranslation(player, new BufferedPlaybackPcmCapture(unavailablePcmCapture()), translationSocket, this::getAudioTranslationOutputError);
         this.scripts = new MpvScriptSession(player, scriptItems);
+        this.anime4k = new MpvAnime4k(player);
         this.provider = new MpvErrorMessageProvider();
         this.effect = new MpvPlayerEffect(player);
         this.player.setAudioOutputListener(this::onAudioOutputChanged);
@@ -196,6 +198,15 @@ public class MpvPlayerEngine implements PlayerEngine, Player.Listener {
         // a DIRECT_MEDIACODEC option; MpvVideoOutputOption has no
         // such value and the old AAR cannot switch it at runtime.
         return Futures.immediateCancelledFuture();
+    }
+
+    public ListenableFuture<Void> setAnime4k(Anime4kMode mode) {
+        return anime4k.setMode(mode);
+    }
+
+    @Nullable
+    public ListenableFuture<Void> getAnime4kChange() {
+        return anime4k.getChange();
     }
 
     @Override
@@ -367,6 +378,11 @@ public class MpvPlayerEngine implements PlayerEngine, Player.Listener {
     }
 
     @Override
+    public PrimaryResult setPrimarySubtitleSelection(TrackSelectionOverride selection) {
+        return player.applyPrimaryTextTrackSelectionOverride(selection);
+    }
+
+    @Override
     public void setSecondarySubtitleSelection(@Nullable TrackSelectionOverride selection) {
         // Degraded: dual subtitles cannot be rendered by the old
         // AAR (no setSecondaryTextTrackSelection /
@@ -396,6 +412,7 @@ public class MpvPlayerEngine implements PlayerEngine, Player.Listener {
         return external == null ? SubtitleTrackInfo.liveOnly(SubtitleTrackInfo.LiveOutput.NONE) : SubtitleTrackInfo.external(external);
     }
 
+    @Nullable
     @Override
     public SubtitleTrackInfo.LiveOutput getSubtitleLiveOutput(TrackSelectionOverride selection) {
         return SubtitleTrackInfo.LiveOutput.NONE;
