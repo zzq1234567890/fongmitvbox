@@ -27,7 +27,7 @@ public final class DialogButtonBar extends LinearLayout {
     }
 
     private void sizeButtons(View positive, View negative, int available) {
-        if (positive.getVisibility() != VISIBLE || negative.getVisibility() != VISIBLE) {
+        if (positive == null || negative == null || positive.getVisibility() != VISIBLE || negative.getVisibility() != VISIBLE) {
             setButtonSize(positive, LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
             setButtonSize(negative, LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
             return;
@@ -73,6 +73,7 @@ public final class DialogButtonBar extends LinearLayout {
     }
 
     private static void setButtonSize(View button, int width, int height) {
+        if (button == null) return;
         LayoutParams params = (LayoutParams) button.getLayoutParams();
         params.width = width;
         params.height = height;
